@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 })
 export class CompanyItem {
 
-  company =input.required<Company>();
+  readonly company =input.required<Company>();
   private companyService = inject(CompanyService);
   private router = inject(Router);
 

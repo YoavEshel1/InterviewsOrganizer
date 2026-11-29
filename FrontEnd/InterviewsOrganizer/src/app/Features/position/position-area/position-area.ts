@@ -19,6 +19,7 @@ export class PositionArea {
   //we use viewChild to get a reference to the PositionList component so we can call its reload method
   //keep the tokenValue only within the PositionList component to trigger its reload method
   private readonly positionList = viewChild(PositionList);
+  readonly selectedPositionId = input.required<string | null>();
 
   constructor() {
     effect(() => {

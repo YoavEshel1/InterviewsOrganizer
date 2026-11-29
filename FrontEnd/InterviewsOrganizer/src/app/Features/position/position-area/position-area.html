@@ -16,6 +16,7 @@
   } @else {
     @if (showPositionForm()) {
       <app-position-form
+        [position]="null"
         [companyId]="companyId()"
         (saved)="onPositionSaved($event)"
         (cancelled)="showPositionForm.set(false)"

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes, Router, CanActivateFn } from '@angular/router';
-import { CompanyForm } from './Features/company/company-form/company-form';
+import { CompanyArea } from './Features/company/company-area/company-area';
 import { LandingPage } from './Features/landing-page/landing-page';
 import { LoginForm } from './Features/login/login-form/login-form';
 import { Register } from './Features/register/register';
@@ -44,7 +44,7 @@ export const routes: Routes = [
         children: [
             {
                 path: ':id',
-                component: CompanyForm,
+                component: CompanyArea,
             },
         ],
     },

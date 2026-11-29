@@ -1,0 +1,41 @@
+<div class="company-area-grid" [attr.data-mobile-step]="mobileStep()" [class.has-right-column]="isRightColumnOpen()">
+
+    <!--Middle column -->
+    <mat-card class="middle-column-card">
+        <div class="pinned-company-form">
+            <app-company-form [company]="company()" [isCreating]="isCreatingCompany()" />
+        </div>
+
+        @if (!isCreatingCompany() && company()?.id; as compId) {
+        <div class="positions-scroll-area">
+            <app-position-area [companyId]="compId" 
+            [selectedPositionId]="selectedPosition()?.id ?? null"
+                (saved)="onPositionCreated($event, compId)"
+                (selectPosition)="onSelectPosition($any($event))"
+                 (addPosition)="onStartCreatePosition()" />
+        </div>
+        }
+    </mat-card>
+
+    <!-- Right column -->
+    @if (isRightColumnOpen()) {
+    <mat-card class="right-column-card">
+        <!-- button only for mobile -->
+        <button type="button" class="mobile-back-btn" (click)="closeRightColumn()">
+            ← Back to {{ company()?.name }} positions
+        </button>
+
+        <div class="right-scroll-area">
+            <app-position-form [companyId]="company()?.id ?? ''" [position]="selectedPosition()"
+                (saved)="onPositionSaved($event)" (cancelled)="closeRightColumn()" />
+
+            @if (!isCreatingPosition() && selectedPosition(); as pos) {
+            <section class="interviews-wrapper">
+                <!-- <app-interview-list [positionId]="pos.id" /> -->
+            </section>
+            }
+        </div>
+    </mat-card>
+    }
+
+</div>

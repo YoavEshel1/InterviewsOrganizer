@@ -47,6 +47,7 @@ export class PositionForm {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly companyId = input.required<string>();
+  readonly position = input.required<Position | null>();
   readonly saved = output<Position>();
   readonly cancelled = output<void>();
 

@@ -7,7 +7,7 @@
     </div>
     <div>
         @if (isCreatingCompany()) {
-        <app-company-form></app-company-form>
+        <app-company-area [isCreatingCompany]="true" />
         } @else {
         <router-outlet></router-outlet>
         }

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { CompanyList } from "../../Features/company/company-list/company-list";
-import { CompanyForm } from '../../Features/company/company-form/company-form';
+import { CompanyArea } from '../../Features/company/company-area/company-area';
 import { CompanyService } from '../../Features/company/companyService';
 import { StartPage } from '../../Features/start-page/start-page';
 import { Router, RouterOutlet } from '@angular/router';
@@ -8,7 +8,7 @@ import { Router, RouterOutlet } from '@angular/router';
 @Component({
   selector: 'app-main-area',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CompanyList, CompanyForm, RouterOutlet, StartPage],
+  imports: [CompanyList, CompanyArea, RouterOutlet, StartPage],
   templateUrl: './main-area.html',
   styleUrl: './main-area.scss',
 })

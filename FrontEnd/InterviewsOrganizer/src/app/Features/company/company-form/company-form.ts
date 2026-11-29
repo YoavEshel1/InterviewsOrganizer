@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, input } from '@angular/core';
 import { Company } from '../../models/company';
 import { CompanyService } from '../companyService';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -22,17 +22,22 @@ import { PositionArea } from '../../position/position-area/position-area';
     MatInputModule,
     MatButtonModule,
     MatCardModule,
-    MatIconModule,
-    PositionArea,
+    MatIconModule    
   ],
   templateUrl: './company-form.html',
   styleUrl: './company-form.scss',
 })
 export class CompanyForm {
 
-  companyService = inject(CompanyService);
-  isCreating = this.companyService.isCreatingCompany;
+  private companyService = inject(CompanyService);
   private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+
+  readonly company = input.required<Company | null>();
+  readonly isCreating = input.required<boolean>();
+
+  // readonly isCreating = this.companyService.isCreatingCompany;
+  // readonly company = this.companyService.selectedCompany;
 
   form = this.fb.group({
     name: ['', Validators.required],
@@ -41,7 +46,7 @@ export class CompanyForm {
     positions: this.fb.array([]) // This will hold the positions form groups  
   });
 
-  company = this.companyService.selectedCompany;
+
   get positions(): FormArray {
     return this.form.get('positions') as FormArray;
   }
@@ -52,7 +57,7 @@ export class CompanyForm {
       .get('interviews') as FormArray;
   }
 
-  private route = inject(ActivatedRoute);
+
 
   constructor() {
     const registry = inject(MatIconRegistry);
