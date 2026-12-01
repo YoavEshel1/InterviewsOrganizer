@@ -3,4 +3,26 @@
   flex-direction: row;
   gap: 20px;
   margin: 0;
+  height: calc(100dvh - 100px);
+
+  > div:first-child {
+    flex: 0 1 500px;
+    min-width: 0;
+  }
+
+  > div:last-child {
+    flex: 1 1 640px;
+    min-width: 0;
+  }
+
+  @media (max-width: 1023px) {
+    flex-direction: column;
+    height: auto;
+
+    > div:first-child,
+    > div:last-child {
+      flex: 0 1 auto;
+      width: 100%;
+    }
+  }
 }

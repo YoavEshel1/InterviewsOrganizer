@@ -1,14 +1,13 @@
 import { inject } from '@angular/core';
-import { Routes, Router, CanActivateFn } from '@angular/router';
+import { Routes, Router, CanActivateFn, CanDeactivateFn } from '@angular/router';
 import { CompanyArea } from './Features/company/company-area/company-area';
-import { LandingPage } from './Features/landing-page/landing-page';
-import { LoginForm } from './Features/login/login-form/login-form';
-import { Register } from './Features/register/register';
-import { ForgotPassword } from './Features/forgot-password/forgot-password';
-import { ResetPassword } from './Features/reset-password/reset-password';
 import { MainArea } from './structure/main-area/main-area';
 import { authGuard } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
+import { WorkspaceChangesService } from './shared/workspace-changes.service';
+
+const confirmWorkspaceChanges: CanActivateFn = () => inject(WorkspaceChangesService).confirmDiscard();
+const confirmLeavingWorkspace: CanDeactivateFn<unknown> = () => inject(WorkspaceChangesService).confirmDiscard();
 
 // Inline guard for root URL '/'
 export const rootRedirectGuard: CanActivateFn = () => {
@@ -33,7 +32,7 @@ export const routes: Routes = [
     // Public Landing Page
     {
         path: 'home',
-        component: LandingPage
+        loadComponent: () => import('./Features/landing-page/landing-page').then((m) => m.LandingPage)
     },
 
     // Protected Main App Area
@@ -41,10 +40,13 @@ export const routes: Routes = [
         path: 'companies',
         component: MainArea,
         canActivate: [authGuard],
+        canDeactivate: [confirmLeavingWorkspace],
         children: [
             {
                 path: ':id',
                 component: CompanyArea,
+                canActivate: [confirmWorkspaceChanges],
+                canDeactivate: [confirmLeavingWorkspace],
             },
         ],
     },
@@ -52,23 +54,23 @@ export const routes: Routes = [
     // Login Page
     {
         path: 'login',
-        component: LoginForm,
+        loadComponent: () => import('./Features/login/login-form/login-form').then((m) => m.LoginForm),
     },
 
     // Registration Page
     {
         path: 'signup',
-        component: Register,
+        loadComponent: () => import('./Features/register/register').then((m) => m.Register),
     },
 
     // Password reset
     {
         path: 'forgot-password',
-        component: ForgotPassword,
+        loadComponent: () => import('./Features/forgot-password/forgot-password').then((m) => m.ForgotPassword),
     },
     {
         path: 'reset-password',
-        component: ResetPassword,
+        loadComponent: () => import('./Features/reset-password/reset-password').then((m) => m.ResetPassword),
     },
 
     // Wildcard fallback

@@ -33,7 +33,7 @@ export function positionStatusLabel(status: PositionStatus): string {
 export interface Position {
      id: string;
      title: string;
-     applyDate: string;
+     applyDate: string | null;
      status: PositionStatus;
      notes?: string;
      companyId: string;

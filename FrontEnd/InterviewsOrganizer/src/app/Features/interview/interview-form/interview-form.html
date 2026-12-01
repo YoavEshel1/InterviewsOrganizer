@@ -1,0 +1,40 @@
+<form class="interview-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-form-field appearance="outline">
+    <mat-label>Interview Date</mat-label>
+    <input matInput [matDatepicker]="picker" formControlName="date" />
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-datepicker #picker />
+    @if (form.controls.date.invalid && form.controls.date.touched) {
+      <mat-error>Enter a valid interview date.</mat-error>
+    }
+  </mat-form-field>
+
+  <fieldset class="feelings">
+    <legend>Feeling</legend>
+    <div class="feeling-options">
+      @for (feeling of feelings; track feeling.value) {
+        <button mat-icon-button type="button" [matTooltip]="feeling.label" [attr.aria-label]="feeling.label"
+          [attr.aria-pressed]="form.controls.feeling.value === feeling.value"
+          [class.active]="form.controls.feeling.value === feeling.value"
+          [disabled]="busy()" (click)="selectFeeling(feeling.value)">
+          <mat-icon [class]="feeling.icon" aria-hidden="true" />
+        </button>
+      }
+    </div>
+  </fieldset>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Interviewer Name</mat-label>
+    <input matInput formControlName="interviewer" />
+    @if (form.controls.interviewer.hasError('maxlength')) { <mat-error>Maximum 200 characters.</mat-error> }
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Notes</mat-label>
+    <textarea matInput rows="3" formControlName="notes"></textarea>
+    @if (form.controls.notes.hasError('maxlength')) { <mat-error>Maximum 2000 characters.</mat-error> }
+  </mat-form-field>
+  <div class="actions">
+    <button matButton="outlined" type="button" [disabled]="busy()" (click)="deleted.emit()">Delete</button>
+    <button matButton="filled" type="submit" [disabled]="busy()">Save</button>
+  </div>
+</form>

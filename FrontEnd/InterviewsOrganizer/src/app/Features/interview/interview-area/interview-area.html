@@ -1,0 +1,17 @@
+<header class="interviews-header">
+  <h2>Interviews</h2>
+  <button matButton="filled" type="button" [disabled]="hasDraft() || busy()" (click)="add()">+ Add interview</button>
+</header>
+@if (errorMessage()) { <p class="error" role="alert">{{ errorMessage() }}</p> }
+@if (resource.error()) {
+  <div class="error" role="alert">Could not load interviews.
+    <button matButton type="button" (click)="reload()">Retry</button>
+  </div>
+}
+@if (resource.isLoading()) { <p role="status">Loading interviews...</p> }
+@if (!resource.isLoading() && !resource.error() && !hasDraft() && interviews().length === 0) {
+  <p>No interviews yet.</p>
+}
+<app-interview-list [interviews]="interviews()" [hasDraft]="hasDraft()" [expandedIds]="expandedIds()" [busy]="busy()"
+  (saved)="save($event)" (deleted)="delete($event)"
+  (expandedChange)="setExpanded($event.id, $event.expanded)" />

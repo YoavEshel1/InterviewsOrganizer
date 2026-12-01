@@ -4,7 +4,7 @@
             <mat-icon svgIcon="sp-position" />
         </span>
         <div>
-            <h3 class="card-title">New position</h3>
+            <h3 class="card-title">{{ position() ? 'Position details' : 'New position' }}</h3>
             <p class="card-subtitle">Which role are you applying for?</p>
         </div>
     </header>
@@ -51,6 +51,10 @@
         }
 
         <div class="actions">
+            @if (position()) {
+            <button matButton="outlined" type="button"
+             [disabled]="saving()" (click)="deletePosition()">Delete</button>
+            }
             <button matButton="outlined" type="button" [disabled]="saving()" (click)="cancelled.emit()">Cancel</button>
             <button matButton="filled" type="submit" [disabled]="saving()">
                 @if (saving()) {

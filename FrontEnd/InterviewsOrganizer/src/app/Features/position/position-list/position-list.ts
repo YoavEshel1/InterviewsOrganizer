@@ -1,6 +1,7 @@
-import { Component, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, input, output, untracked } from '@angular/core';
 import { PositionService } from '../position.service';
 import { PositionItem } from '../position-item/position-item';
+import { Position } from '../../models/position';
 
 @Component({
   selector: 'app-position-list',
@@ -12,20 +13,20 @@ export class PositionList {
   private readonly positionService = inject(PositionService);
 
   readonly companyId = input.required<string>();
-  protected readonly selectedPositionId = linkedSignal<string | null>(() => {
-    this.companyId();
-    return null;
+  readonly selectedPositionId = input<string | null>(null);
+  readonly positionSelected = output<Position>();
+  readonly positions = computed(() => {
+    const companyId = this.companyId();
+    return untracked(() => this.positionService.getPositions(companyId));
   });
-  // changing the token will trigger refresh of positions list
-  //token number is not sent to the server, it is only used to trigger refresh of the positions list
-  private readonly refreshToken = signal(0);
-  readonly positions = this.positionService.getPositions(this.companyId, this.refreshToken);
 
   protected selectPosition(positionId: string): void {
-    this.selectedPositionId.set(positionId);
+    const resource = this.positions();
+    const position = resource.hasValue() ? resource.value().find((item) => item.id === positionId) : undefined;
+    if (position) this.positionSelected.emit(position);
   }
 
   reload(): void {
-    this.refreshToken.update((version) => version + 1);
+    this.positionService.refresh(this.companyId());
   }
 }

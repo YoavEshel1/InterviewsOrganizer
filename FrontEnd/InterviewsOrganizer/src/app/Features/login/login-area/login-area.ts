@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/auth/auth.service';
+import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
 
 @Component({
   selector: 'app-login-area',
@@ -14,10 +15,12 @@ export class LoginArea {
 
   private router = inject(Router);
   private readonly authService = inject(AuthService);
+  private readonly changes = inject(WorkspaceChangesService);
   readonly loggedIn = this.authService.isAuthenticated;
 
 
-  logout() {
+  async logout() {
+    if (!await this.changes.confirmDiscard()) return;
     this.authService.logout().subscribe();
   }
   
@@ -31,5 +34,4 @@ export class LoginArea {
   }
 
 }
-
 

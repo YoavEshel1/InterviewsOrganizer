@@ -12,6 +12,25 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Interviews
+
+Select a position to view and edit its interviews. Adding an interview creates a local draft
+with today's date and an OK feeling; it is sent to the server only when saved. Interview
+requests use the nested `/api/positions/{positionId}/interviews` API.
+
+The application confirms before deleting interviews or positions and before discarding
+unsaved company, position or interview changes. Refreshing or closing the page uses the
+browser's native unsaved-changes warning.
+
+## Positions
+
+The company sidebar and selected company's position list share a per-company
+`httpResource` owned by `PositionService`. Loading the sidebar requests positions
+once per company; selecting that company reuses the same resource. Successful
+position writes refresh it, while failed writes leave its current data unchanged.
+Fetch failures are displayed with a retry option. The resources are scoped to the
+company workspace and are discarded when it is destroyed.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "sentiment_*.svg",
+                "input": "node_modules/@material-design-icons/svg/filled",
+                "output": "assets/icons"
               }
             ],
             "styles": [

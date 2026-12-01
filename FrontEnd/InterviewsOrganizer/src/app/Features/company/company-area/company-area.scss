@@ -4,6 +4,7 @@
     flex: 1;
     min-width: 0;
     height: 100%;
+    container-type: inline-size;
 }
 
 .company-area-grid {
@@ -39,6 +40,12 @@
     }
 }
 
+@media (max-width: 1023px) {
+    .right-column-card {
+        max-height: calc(100dvh - 100px);
+    }
+}
+
 .middle-column-card,
 .right-column-card {
     display: flex;
@@ -48,7 +55,7 @@
     padding: 16px;
 }
 
-@media (min-width: 1024px) {
+@container (min-width: 780px) {
     .middle-column-card {
         width: 640px;
         height: 100%;
@@ -93,7 +100,7 @@
     padding: 0 0 12px;
     cursor: pointer;
 
-    @media (min-width: 1024px) {
+    @container (min-width: 780px) {
         display: none;
     }
 }

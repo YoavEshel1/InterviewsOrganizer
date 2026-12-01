@@ -1,0 +1,26 @@
+<mat-accordion multi displayMode="flat">
+  @if (hasDraft()) {
+    <mat-expansion-panel [expanded]="expandedIds().has('draft')"
+      (opened)="expandedChange.emit({id: 'draft', expanded: true})"
+      (closed)="expandedChange.emit({id: 'draft', expanded: false})">
+      <mat-expansion-panel-header>
+        <mat-panel-title>New interview</mat-panel-title>
+        <mat-panel-description>Unsaved draft</mat-panel-description>
+      </mat-expansion-panel-header>
+      <app-interview-form [interview]="null" [busy]="busy()"
+        (saved)="saved.emit({id: null, values: $event})" (deleted)="deleted.emit(null)" />
+    </mat-expansion-panel>
+  }
+  @for (interview of interviews(); track interview.id) {
+    <mat-expansion-panel [expanded]="expandedIds().has(interview.id)"
+      (opened)="expandedChange.emit({id: interview.id, expanded: true})"
+      (closed)="expandedChange.emit({id: interview.id, expanded: false})">
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ interview.date ? (interview.date.slice(0, 10) | date:'MMM d, y') : 'No date set' }}</mat-panel-title>
+        <mat-panel-description><span class="notes">{{ interview.notes || 'No notes yet' }}</span></mat-panel-description>
+      </mat-expansion-panel-header>
+      <app-interview-form [interview]="interview" [busy]="busy()"
+        (saved)="saved.emit({id: interview.id, values: $event})" (deleted)="deleted.emit(interview.id)" />
+    </mat-expansion-panel>
+  }
+</mat-accordion>

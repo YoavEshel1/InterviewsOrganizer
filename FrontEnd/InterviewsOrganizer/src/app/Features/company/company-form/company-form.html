@@ -1,7 +1,7 @@
 
     <div class="actions">
-        <button matButton="outlined" type="button" [disabled]="!form.dirty && !isCreating()" (click)="cancel()">Cancel</button>
-        <button matButton="filled" type="button" [disabled]="!form.dirty && !isCreating()" (click)="saveChanges()">Save changes</button>
+        <button matButton="outlined" type="button" [disabled]="saving() || (!form.dirty && !isCreating())" (click)="cancel()">Cancel</button>
+        <button matButton="filled" type="button" [disabled]="saving() || (!form.dirty && !isCreating())" (click)="saveChanges()">Save changes</button>
     </div>
 
 
@@ -15,6 +15,7 @@
         </div>
     </header>
 
+    @if (errorMessage()) { <p role="alert">{{ errorMessage() }}</p> }
     <form class="company-form" [formGroup]="form" (ngSubmit)="saveChanges()" novalidate>
         <mat-form-field appearance="outline">
             <mat-label>Company name</mat-label>

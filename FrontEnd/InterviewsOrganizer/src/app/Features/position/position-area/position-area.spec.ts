@@ -19,6 +19,7 @@ describe('PositionArea', () => {
 
     const fixture = TestBed.createComponent(PositionArea);
     fixture.componentRef.setInput('companyId', 'c1');
+    fixture.componentRef.setInput('selectedPositionId', null);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     const initialRequest = http.expectOne('/api/companies/c1/positions');

@@ -1,106 +1,94 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { By } from '@angular/platform-browser';
+import { vi } from 'vitest';
+import { DestroyRef } from '@angular/core';
+import { ConfirmationService } from '../../../shared/confirmation-dialog/confirmation.service';
+import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
 import { CompanyService } from '../companyService';
-import { PositionArea } from '../../position/position-area/position-area';
 import { CompanyForm } from './company-form';
 
 describe('CompanyForm', () => {
-  let service: CompanyService;
-  let http: HttpTestingController;
+  const confirmations = { confirm: vi.fn() };
 
-  function createComponent(): CompanyForm {
+  function setup() {
     TestBed.configureTestingModule({
       imports: [CompanyForm],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: ConfirmationService, useValue: confirmations },
+      ],
     });
-    service = TestBed.inject(CompanyService);
-    http = TestBed.inject(HttpTestingController);
+    const service = TestBed.inject(CompanyService);
+    const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(CompanyForm);
+    fixture.componentRef.setInput('company', null);
+    fixture.componentRef.setInput('isCreating', true);
     fixture.detectChanges();
-    return fixture.componentInstance;
+    return { fixture, service, http };
   }
 
-  it('should create', () => {
-    expect(createComponent()).toBeTruthy();
-  });
+  beforeEach(() => confirmations.confirm.mockReset());
 
-  it('starts blank and creates a company with POST when creating', () => {
-    const component = createComponent();
+  it('creates a company and marks the form pristine only after success', () => {
+    const { fixture, service, http } = setup();
     service.startCreatingCompany();
     TestBed.tick();
-
-    expect(component.form.getRawValue().name).toBe('');
-
-    component.form.patchValue({ name: 'Acme' });
-    component.saveChanges();
-
-    const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/companies');
-    expect(req.request.body.id).toBeUndefined();
-    expect(req.request.body.name).toBe('Acme');
+    fixture.componentInstance.form.patchValue({ name: 'Acme' });
+    fixture.componentInstance.form.markAsDirty();
+    fixture.componentInstance.saveChanges();
+    const request = http.expectOne({ method: 'POST', url: '/api/companies' });
+    expect(request.request.body.name).toBe('Acme');
+    expect(fixture.componentInstance.form.dirty).toBe(true);
+    request.flush({ id: 'c1', name: 'Acme', positions: [] });
+    expect(fixture.componentInstance.form.pristine).toBe(true);
     http.match('/api/companies');
   });
 
-  it('does not save an unnamed company', () => {
-    const component = createComponent();
-    service.startCreatingCompany();
-    TestBed.tick();
-
-    component.saveChanges();
-
-    http.expectNone((r) => r.method === 'POST');
+  it('keeps form data and reports a failed save', () => {
+    const { fixture, http } = setup();
+    fixture.componentInstance.form.patchValue({ name: 'Acme' });
+    fixture.componentInstance.form.markAsDirty();
+    fixture.componentInstance.saveChanges();
+    http.expectOne({ method: 'POST', url: '/api/companies' })
+      .flush('Save failed', { status: 400, statusText: 'Bad Request' });
+    expect(fixture.componentInstance.form.controls.name.value).toBe('Acme');
+    expect(fixture.componentInstance.form.dirty).toBe(true);
+    expect(fixture.componentInstance.errorMessage()).toBe('Save failed');
     http.match('/api/companies');
   });
 
-  it('cancel leaves creating mode', () => {
-    const component = createComponent();
+  it('keeps dirty values when cancel is declined and discards when accepted', async () => {
+    const { fixture, service, http } = setup();
     service.startCreatingCompany();
-
-    component.cancel();
-
+    TestBed.tick();
+    fixture.componentInstance.form.patchValue({ name: 'Acme' });
+    fixture.componentInstance.form.markAsDirty();
+    confirmations.confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    await fixture.componentInstance.cancel();
+    expect(fixture.componentInstance.form.controls.name.value).toBe('Acme');
+    expect(service.isCreatingCompany()).toBe(true);
+    await fixture.componentInstance.cancel();
+    expect(fixture.componentInstance.form.controls.name.value).toBe('');
     expect(service.isCreatingCompany()).toBe(false);
     http.match('/api/companies');
   });
 
-  describe('positions', () => {
-    const company = { id: 'c1', name: 'Acme', positions: [] };
-    const position = { id: 'p1', title: 'Engineer', companyId: 'c1', applyDate: '2026-11-11', status: 0 as const };
-
-    function createFixture(): ComponentFixture<CompanyForm> {
-      TestBed.configureTestingModule({
-        imports: [CompanyForm],
-        providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
-      });
-      service = TestBed.inject(CompanyService);
-      http = TestBed.inject(HttpTestingController);
-      const fixture = TestBed.createComponent(CompanyForm);
-      fixture.detectChanges();
-      return fixture;
-    }
-
-    it('passes the selected company ID to PositionArea', () => {
-      const fixture = createFixture();
-      service.selectCompany(company);
-      fixture.detectChanges();
-
-      const area = fixture.debugElement.query(By.directive(PositionArea)).componentInstance as PositionArea;
-      expect(area.companyId()).toBe('c1');
-      http.match('/api/companies');
-      http.match('/api/companies/c1/positions').forEach((request) => request.flush([]));
-    });
-
-    it('updates the selected company when PositionArea emits a saved position', () => {
-      const fixture = createFixture();
-      service.selectCompany(company);
-      fixture.detectChanges();
-
-      const area = fixture.debugElement.query(By.directive(PositionArea)).componentInstance as PositionArea;
-      area.saved.emit(position);
-      expect(service.selectedCompany()?.positions).toEqual([position]);
-      http.match('/api/companies');
-      http.match('/api/companies/c1/positions').forEach((request) => request.flush([]));
-    });
+  it('confirms other unsaved workspace changes before saving a company', async () => {
+    const { fixture, http } = setup();
+    const changes = TestBed.inject(WorkspaceChangesService);
+    const discard = vi.fn();
+    changes.register({ isDirty: () => true, discard }, TestBed.inject(DestroyRef));
+    fixture.componentInstance.form.patchValue({ name: 'Acme' });
+    fixture.componentInstance.form.markAsDirty();
+    confirmations.confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    await fixture.componentInstance.saveChanges();
+    http.expectNone((req) => req.method === 'POST');
+    expect(fixture.componentInstance.form.controls.name.value).toBe('Acme');
+    await fixture.componentInstance.saveChanges();
+    expect(discard).toHaveBeenCalledOnce();
+    http.expectOne({ method: 'POST', url: '/api/companies' }).flush({ id: 'c1', name: 'Acme', positions: [] });
+    http.match('/api/companies');
   });
 });

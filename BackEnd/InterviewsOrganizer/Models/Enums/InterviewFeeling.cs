@@ -2,7 +2,7 @@
 {
     public enum InterviewFeeling
     {
-        Awesome,
+        Awesome = 1,
         Good,
         OK,
         Bad,

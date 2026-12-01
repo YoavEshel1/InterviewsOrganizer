@@ -1,5 +1,10 @@
+@if (positions().isLoading()) {
+  <p>Loading positions...</p>
+} @else if (positions().error()) {
+  <p role="alert">Could not load positions. <button type="button" (click)="reload()">Try again</button></p>
+} @else if (positions().hasValue()) {
 <ul class="position-list">
-    @for (position of positions.value(); track position.id) {
+    @for (position of positions().value(); track position.id) {
       <li>
         <app-position-item
           [position]="position"
@@ -9,3 +14,4 @@
       </li>
     }
 </ul>
+}

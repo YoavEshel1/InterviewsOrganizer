@@ -4,11 +4,13 @@ import { CompanyArea } from '../../Features/company/company-area/company-area';
 import { CompanyService } from '../../Features/company/companyService';
 import { StartPage } from '../../Features/start-page/start-page';
 import { Router, RouterOutlet } from '@angular/router';
+import { PositionService } from '../../Features/position/position.service';
 
 @Component({
   selector: 'app-main-area',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CompanyList, CompanyArea, RouterOutlet, StartPage],
+  providers: [PositionService],// use the same instance throughout this component and its children
   templateUrl: './main-area.html',
   styleUrl: './main-area.scss',
 })

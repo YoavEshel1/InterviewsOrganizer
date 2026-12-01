@@ -7,7 +7,7 @@ import { PositionService } from '../position.service';
 import { PositionForm } from './position-form';
 
 describe('PositionForm', () => {
-  const positionService = { create: vi.fn() };
+  const positionService = { create: vi.fn(), update: vi.fn(), delete: vi.fn() };
   const saved = { id: 'p1', title: 'Engineer', companyId: 'c1', applyDate: '2026-11-11', status: 0 };
 
   function createComponent() {
@@ -17,11 +17,16 @@ describe('PositionForm', () => {
     });
     const fixture = TestBed.createComponent(PositionForm);
     fixture.componentRef.setInput('companyId', 'c1');
+    fixture.componentRef.setInput('position', null);
     fixture.detectChanges();
     return fixture;
   }
 
-  beforeEach(() => positionService.create.mockReset());
+  beforeEach(() => {
+    positionService.create.mockReset();
+    positionService.update.mockReset();
+    positionService.delete.mockReset();
+  });
 
   it('requires a job title and does not call the API when invalid', () => {
     const component = createComponent().componentInstance;
@@ -80,5 +85,21 @@ describe('PositionForm', () => {
     buttons.find((b) => b.textContent?.includes('Cancel'))!.click();
 
     expect(cancelled).toBe(true);
+  });
+
+  it('populates and updates a selected position using the update DTO response', () => {
+    const fixture = createComponent();
+    fixture.componentRef.setInput('position', saved);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component['form'].controls.title.value).toBe('Engineer');
+    component['form'].controls.title.setValue('Senior Engineer');
+    const updated = { title: 'Senior Engineer', applyDate: '2026-11-11', status: 0, notes: '' };
+    positionService.update.mockReturnValue(of(updated));
+    const emitted: unknown[] = [];
+    component.saved.subscribe((value) => emitted.push(value));
+    component['onSubmit']();
+    expect(positionService.update).toHaveBeenCalledWith('c1', 'p1', updated);
+    expect(emitted).toEqual([{ ...saved, ...updated }]);
   });
 });

@@ -10,9 +10,7 @@
         <div class="positions-scroll-area">
             <app-position-area [companyId]="compId" 
             [selectedPositionId]="selectedPosition()?.id ?? null"
-                (saved)="onPositionCreated($event, compId)"
-                (selectPosition)="onSelectPosition($any($event))"
-                 (addPosition)="onStartCreatePosition()" />
+                (selectPosition)="onSelectPosition($event)" />
         </div>
         }
     </mat-card>
@@ -27,11 +25,16 @@
 
         <div class="right-scroll-area">
             <app-position-form [companyId]="company()?.id ?? ''" [position]="selectedPosition()"
-                (saved)="onPositionSaved($event)" (cancelled)="closeRightColumn()" />
+                (saved)="onPositionSaved($event)" (cancelled)="closeRightColumn()"
+                (deleted)="onPositionDeleted()" />
 
             @if (!isCreatingPosition() && selectedPosition(); as pos) {
             <section class="interviews-wrapper">
-                <!-- <app-interview-list [positionId]="pos.id" /> -->
+                @defer (on immediate) {
+                    <app-interview-area [positionId]="pos.id" />
+                } @placeholder {
+                    <p>Loading interviews...</p>
+                }
             </section>
             }
         </div>

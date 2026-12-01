@@ -19,10 +19,11 @@
         [position]="null"
         [companyId]="companyId()"
         (saved)="onPositionSaved($event)"
-        (cancelled)="showPositionForm.set(false)"
+        (cancelled)="cancelPosition()"
       />
     }
 
-    <app-position-list [companyId]="companyId()" />
+    <app-position-list [companyId]="companyId()" [selectedPositionId]="selectedPositionId()"
+      (positionSelected)="selectPosition.emit($event)" />
   }
 </div>

@@ -49,6 +49,11 @@
         margin-bottom: 0;
       }
 
+      @media (max-width: 1023px) {
+        min-height: 0;
+        max-height: 240px;
+      }
+
       .company-box {
         display: block;
         width: 100%;
