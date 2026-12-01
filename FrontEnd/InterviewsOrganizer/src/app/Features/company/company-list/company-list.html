@@ -11,6 +11,11 @@
     <div class="loading-state" role="status" aria-live="polite">
         <p>Loading companies...</p>
     </div>
+    } @else if (companiesError()) {
+    <div role="alert">
+        <p>Could not load companies.</p>
+        <button matButton type="button" (click)="retryLoading()">Try again</button>
+    </div>
     } @else {
     @if (companies().length > 0) {
     <ul cdkDropList class="company-list" 

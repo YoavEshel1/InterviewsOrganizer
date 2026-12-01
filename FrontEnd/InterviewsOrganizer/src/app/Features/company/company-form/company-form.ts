@@ -1,6 +1,5 @@
 import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { finalize, firstValueFrom, map } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { Company } from '../../models/company';
 import { CompanyService } from '../companyService';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +9,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
 import { START_PAGE_ICONS } from '../../start-page/start-page-icons';
 import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
 import { getServerErrorMessage } from '../../../core/auth/server-error';
@@ -32,10 +30,6 @@ export class CompanyForm {
 
   private companyService = inject(CompanyService);
   private fb = inject(FormBuilder);
-  private route = inject(ActivatedRoute);
-  private readonly routeCompanyId = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))), {
-    initialValue: this.route.snapshot.paramMap.get('id'),
-  });
   private readonly changes = inject(WorkspaceChangesService);
   private readonly destroyRef = inject(DestroyRef);
   readonly saving = signal(false);
@@ -71,14 +65,6 @@ export class CompanyForm {
     for (const [name, markup] of Object.entries(START_PAGE_ICONS)) {
       registry.addSvgIconLiteral(name, sanitizer.bypassSecurityTrustHtml(markup));
     }
-    effect(() => {
-      const id = this.routeCompanyId();
-      const company = this.companyService.companies().find(c => c.id === id);
-      if (company) {
-        this.companyService.editCompany(company);
-      }
-    });
-
     effect(() => {
       const selectedCompany = this.companyService.selectedCompany();
       if (selectedCompany && !this.form.dirty) {

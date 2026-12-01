@@ -12,6 +12,12 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Companies
+
+When no company is selected, the first company in the list opens automatically.
+An explicit company URL takes precedence, and automatic selection is paused while
+creating a company. If the company list cannot be loaded, use **Try again**.
+
 ## Interviews
 
 Select a position to view and edit its interviews. Adding an interview creates a local draft

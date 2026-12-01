@@ -31,28 +31,30 @@ describe('CompanyForm', () => {
 
   beforeEach(() => confirmations.confirm.mockReset());
 
-  it('creates a company and marks the form pristine only after success', () => {
+  it('creates a company and marks the form pristine only after success', async () => {
     const { fixture, service, http } = setup();
     service.startCreatingCompany();
     TestBed.tick();
     fixture.componentInstance.form.patchValue({ name: 'Acme' });
     fixture.componentInstance.form.markAsDirty();
-    fixture.componentInstance.saveChanges();
+    const save = fixture.componentInstance.saveChanges();
     const request = http.expectOne({ method: 'POST', url: '/api/companies' });
     expect(request.request.body.name).toBe('Acme');
     expect(fixture.componentInstance.form.dirty).toBe(true);
     request.flush({ id: 'c1', name: 'Acme', positions: [] });
+    await save;
     expect(fixture.componentInstance.form.pristine).toBe(true);
     http.match('/api/companies');
   });
 
-  it('keeps form data and reports a failed save', () => {
+  it('keeps form data and reports a failed save', async () => {
     const { fixture, http } = setup();
     fixture.componentInstance.form.patchValue({ name: 'Acme' });
     fixture.componentInstance.form.markAsDirty();
-    fixture.componentInstance.saveChanges();
+    const save = fixture.componentInstance.saveChanges();
     http.expectOne({ method: 'POST', url: '/api/companies' })
       .flush('Save failed', { status: 400, statusText: 'Bad Request' });
+    await save;
     expect(fixture.componentInstance.form.controls.name.value).toBe('Acme');
     expect(fixture.componentInstance.form.dirty).toBe(true);
     expect(fixture.componentInstance.errorMessage()).toBe('Save failed');
@@ -86,9 +88,12 @@ describe('CompanyForm', () => {
     await fixture.componentInstance.saveChanges();
     http.expectNone((req) => req.method === 'POST');
     expect(fixture.componentInstance.form.controls.name.value).toBe('Acme');
-    await fixture.componentInstance.saveChanges();
+    const save = fixture.componentInstance.saveChanges();
+    await Promise.resolve();
+    await Promise.resolve();
     expect(discard).toHaveBeenCalledOnce();
     http.expectOne({ method: 'POST', url: '/api/companies' }).flush({ id: 'c1', name: 'Acme', positions: [] });
+    await save;
     http.match('/api/companies');
   });
 });

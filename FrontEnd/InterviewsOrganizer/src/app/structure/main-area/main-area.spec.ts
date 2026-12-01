@@ -12,6 +12,7 @@ describe('MainArea', () => {
     isCreatingCompany,
     companies: signal([]),
     loadingCompanies: signal(false),
+    companiesError: signal(undefined),
     selectedCompany: signal(null),
     startCreatingCompany: () => undefined,
     stopCreatingCompany: () => undefined,

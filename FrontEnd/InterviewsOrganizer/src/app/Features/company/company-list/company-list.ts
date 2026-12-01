@@ -19,8 +19,13 @@ export class CompanyList {
   private companyService = inject(CompanyService);
   private readonly changes = inject(WorkspaceChangesService);
   loadingCompanies = this.companyService.loadingCompanies;
+  companiesError = this.companyService.companiesError;
   companies = this.companyService.companies;
   isCreatingCompany = this.companyService.isCreatingCompany;
+
+  retryLoading(): void {
+    this.companyService.companiesResource.reload();
+  }
 
   async addCompany() {
     if (!await this.changes.confirmDiscard()) return;
