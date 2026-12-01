@@ -13,6 +13,7 @@ import { CompanyForm } from '../company-form/company-form';
 import { ConfirmationService } from '../../../shared/confirmation-dialog/confirmation.service';
 import { vi } from 'vitest';
 import { PositionService } from '../../position/position.service';
+import { InterviewService } from '../../interview/interview.service';
 
 describe('CompanyArea', () => {
   let component: CompanyArea;
@@ -56,6 +57,9 @@ describe('CompanyArea routing', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AuthService, useValue: { isAuthenticated: () => true } },
+        { provide: InterviewService, useValue: { getInterviewsByPosition: () => ({
+          hasValue: () => true, isLoading: () => false, value: () => [], error: () => null,
+        }) } },
       ],
     });
 
@@ -151,5 +155,35 @@ describe('CompanyArea routing', () => {
     expect(form.form.controls.name.value).toBe('Other');
     http.match('/api/companies/c1/positions');
     http.match('/api/companies/c2/positions');
+  });
+});
+
+describe('CompanyArea automatic interview loading', () => {
+  it('loads interviews for the automatically selected position', async () => {
+    await TestBed.configureTestingModule({
+      imports: [CompanyArea],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(CompanyService).selectCompany({ id: 'c1', name: 'Acme' });
+    const fixture = TestBed.createComponent(CompanyArea);
+    fixture.detectChanges();
+    http.expectOne('/api/companies').flush([]);
+    http.expectOne('/api/companies/c1/positions').flush([
+      { id: 'p1', companyId: 'c1', title: 'Engineer', applyDate: null, status: 0 },
+    ]);
+
+    let interviewRequests = http.match('/api/positions/p1/interviews');
+    for (let attempt = 0; attempt < 20 && !interviewRequests.length; attempt++) {
+      fixture.detectChanges();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      interviewRequests = http.match('/api/positions/p1/interviews');
+    }
+    expect(interviewRequests).toHaveLength(1);
+    interviewRequests[0].flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-interview-area')).not.toBeNull();
+    expect(fixture.componentInstance.selectedPosition()?.id).toBe('p1');
   });
 });

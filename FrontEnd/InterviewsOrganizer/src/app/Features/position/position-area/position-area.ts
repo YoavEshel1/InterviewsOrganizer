@@ -15,6 +15,7 @@ export class PositionArea {
   readonly companyId = input.required<string>();
   readonly saved = output<Position>();
   readonly selectPosition = output<Position>();
+  readonly creatingChange = output<boolean>();
 
   protected readonly canAddPosition = computed(() => !!this.companyId());
   protected readonly showPositionForm = signal(false);
@@ -31,15 +32,20 @@ export class PositionArea {
   protected addPosition(): void {
     if (this.canAddPosition()) {
       this.showPositionForm.set(true);
+      this.creatingChange.emit(true);
     }
   }
 
   protected async cancelPosition(): Promise<void> {
-    if (await this.changes.confirmDiscard()) this.showPositionForm.set(false);
+    if (await this.changes.confirmDiscard()) {
+      this.showPositionForm.set(false);
+      this.creatingChange.emit(false);
+    }
   }
 
   protected onPositionSaved(position: Position): void {
     this.showPositionForm.set(false);
+    this.creatingChange.emit(false);
     this.saved.emit(position);
   }
 }

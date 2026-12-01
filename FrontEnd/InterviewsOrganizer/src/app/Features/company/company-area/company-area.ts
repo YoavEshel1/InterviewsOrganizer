@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { CompanyForm } from '../company-form/company-form';
 import { PositionArea } from '../../position/position-area/position-area';
@@ -7,9 +7,11 @@ import { Position } from '../../models/position';
 import { CompanyService } from '../companyService';
 import { InterviewArea } from '../../interview/interview-area/interview-area';
 import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
+import { PositionSelectionService } from '../../position/position-selection.service';
 
 @Component({
   selector: 'app-company-area',
+  providers: [PositionSelectionService],
   imports: [MatCardModule,
     CompanyForm,
     PositionArea,
@@ -22,32 +24,17 @@ import { WorkspaceChangesService } from '../../../shared/workspace-changes.servi
 export class CompanyArea {
   private companyService = inject(CompanyService);
   private readonly changes = inject(WorkspaceChangesService);
+  protected readonly positionSelection = inject(PositionSelectionService);
   company = this.companyService.selectedCompany;
   readonly isCreatingCompany = input(false);
 
-  // managing the right column state (editing or creating a position)
-  readonly selectedPosition = signal<Position | null>(null);
-  readonly isCreatingPosition = signal<boolean>(false);
-
-  // mobile navigation state
-  readonly mobileStep = signal<'positions' | 'interviews'>('positions');
-
-  readonly isRightColumnOpen = computed(
-    () => this.isCreatingPosition() || this.selectedPosition() !== null
-  );
+  readonly selectedPosition = this.positionSelection.selectedPosition;
+  readonly isCreatingPosition = this.positionSelection.isCreatingPosition;
+  readonly mobileStep = this.positionSelection.mobileStep;
+  readonly isRightColumnOpen = this.positionSelection.isRightColumnOpen;
 
   constructor() {
-    let companyId: string | null | undefined;
-    effect(() => {
-      const currentId = this.company()?.id ?? null;
-      if (currentId === companyId) return;
-      companyId = currentId;
-      untracked(() => {
-        this.selectedPosition.set(null);
-        this.isCreatingPosition.set(false);
-        this.mobileStep.set('positions');
-      });
-    });
+    effect(() => this.positionSelection.setCompanyFormOpen(this.isCreatingCompany()));
   }
 
   /**
@@ -57,9 +44,7 @@ export class CompanyArea {
    */
   async onStartCreatePosition(): Promise<void> {
     if (!await this.changes.confirmDiscard()) return;
-    this.selectedPosition.set(null);
-    this.isCreatingPosition.set(true);
-    this.mobileStep.set('interviews');
+    this.positionSelection.startCreating();
   }
 
   /**
@@ -68,21 +53,21 @@ export class CompanyArea {
    * Promise<void> signals completion without returning a value.
    */
   async onSelectPosition(position: Position): Promise<void> {
-    if (position.id === this.selectedPosition()?.id) return;
-    if (!await this.changes.confirmDiscard()) return;
-    this.isCreatingPosition.set(false);
-    this.selectedPosition.set(position);
-    this.mobileStep.set('interviews');
+    if (position.id === this.selectedPosition()?.id) {
+      this.positionSelection.select(position);
+      return;
+    }
+    const companyId = this.company()?.id;
+    if (!await this.changes.confirmDiscard() || this.company()?.id !== companyId) return;
+    this.positionSelection.select(position);
   }
 
   onPositionSaved(savedPosition: Position): void {
-    this.isCreatingPosition.set(false);
-    this.selectedPosition.set(savedPosition);
+    this.positionSelection.save(savedPosition);
   }
 
   onPositionDeleted(): void {
-    this.selectedPosition.set(null);
-    this.mobileStep.set('positions');
+    this.positionSelection.deleteSelected();
   }
 
   /**
@@ -92,8 +77,6 @@ export class CompanyArea {
    */
   async closeRightColumn(): Promise<void> {
     if (!await this.changes.confirmDiscard()) return;
-    this.isCreatingPosition.set(false);
-    this.selectedPosition.set(null);
-    this.mobileStep.set('positions');
+    this.positionSelection.close();
   }
 }

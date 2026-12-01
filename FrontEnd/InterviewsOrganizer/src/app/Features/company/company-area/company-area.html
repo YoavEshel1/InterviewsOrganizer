@@ -10,6 +10,7 @@
         <div class="positions-scroll-area">
             <app-position-area [companyId]="compId" 
             [selectedPositionId]="selectedPosition()?.id ?? null"
+                (creatingChange)="positionSelection.setInlineCreating($event)"
                 (selectPosition)="onSelectPosition($event)" />
         </div>
         }

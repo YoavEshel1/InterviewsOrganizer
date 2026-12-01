@@ -37,6 +37,10 @@ position writes refresh it, while failed writes leave its current data unchanged
 Fetch failures are displayed with a retry option. The resources are scoped to the
 company workspace and are discarded when it is destroyed.
 
+The first position is selected after the list loads when no position is selected.
+Automatic selection waits while a position draft is open. On mobile, the list
+remains visible until the user opens a position.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
