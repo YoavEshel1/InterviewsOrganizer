@@ -28,6 +28,24 @@ describe('InterviewArea', () => {
 
   beforeEach(() => confirmations.confirm.mockReset());
 
+  it('renders the selected feeling in the header and updates the form from icon buttons', async () => {
+    const { fixture, http } = setup();
+    http.expectOne('/api/positions/p1/interviews').flush([interview]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header mat-icon').textContent.trim()).toBe('sentiment_neutral');
+    fixture.nativeElement.querySelector('mat-expansion-panel-header').click();
+    fixture.detectChanges();
+    const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('.feeling-options button'));
+    expect(buttons).toHaveLength(5);
+    expect(buttons[0].querySelector('mat-icon')?.textContent?.trim()).toBe('sentiment_very_satisfied');
+    buttons[0].click();
+    fixture.detectChanges();
+    const form = fixture.debugElement.query(By.directive(InterviewForm)).componentInstance as InterviewForm;
+    expect(form['form'].controls.feeling.value).toBe(1);
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('creates a local draft and posts only on save, then opens and reloads the new interview', async () => {
     const { fixture, http } = setup();
     http.expectOne('/api/positions/p1/interviews').flush([]);

@@ -8,11 +8,14 @@ import { CompanyService } from '../companyService';
 import { InterviewArea } from '../../interview/interview-area/interview-area';
 import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
 import { PositionSelectionService } from '../../position/position-selection.service';
+import { MobileNavigationService } from '../../../shared/mobile-navigation.service';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-company-area',
   providers: [PositionSelectionService],
-  imports: [MatCardModule,
+  imports: [MatCardModule, MatIconModule, MatButtonModule,
     CompanyForm,
     PositionArea,
     PositionForm,
@@ -25,6 +28,7 @@ export class CompanyArea {
   private companyService = inject(CompanyService);
   private readonly changes = inject(WorkspaceChangesService);
   protected readonly positionSelection = inject(PositionSelectionService);
+  protected readonly mobileNavigation = inject(MobileNavigationService);
   company = this.companyService.selectedCompany;
   readonly isCreatingCompany = input(false);
 
@@ -53,13 +57,10 @@ export class CompanyArea {
    * Promise<void> signals completion without returning a value.
    */
   async onSelectPosition(position: Position): Promise<void> {
-    if (position.id === this.selectedPosition()?.id) {
-      this.positionSelection.select(position);
-      return;
-    }
     const companyId = this.company()?.id;
     if (!await this.changes.confirmDiscard() || this.company()?.id !== companyId) return;
     this.positionSelection.select(position);
+    this.mobileNavigation.step.set('interviews');
   }
 
   onPositionSaved(savedPosition: Position): void {
@@ -68,6 +69,7 @@ export class CompanyArea {
 
   onPositionDeleted(): void {
     this.positionSelection.deleteSelected();
+    this.mobileNavigation.step.set('positions');
   }
 
   /**
@@ -78,5 +80,12 @@ export class CompanyArea {
   async closeRightColumn(): Promise<void> {
     if (!await this.changes.confirmDiscard()) return;
     this.positionSelection.close();
+    this.mobileNavigation.step.set('positions');
+  }
+
+  async backToCompanies(): Promise<void> {
+    if (!await this.changes.confirmDiscard()) return;
+    if (this.isCreatingCompany()) this.companyService.stopCreatingCompany();
+    this.mobileNavigation.step.set('companies');
   }
 }

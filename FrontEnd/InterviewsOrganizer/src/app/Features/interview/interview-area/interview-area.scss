@@ -7,9 +7,9 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 0;
+  gap: .75rem;
+  padding: .75rem 0;
   background: var(--color-surface);
 }
 h2 { margin: 0; color: var(--color-text-primary); font: var(--mat-sys-title-large); }
-.error { color: var(--color-error); background: var(--color-error-light); padding: 12px; }
+.error { color: var(--color-error); background: var(--color-error-light); padding: .75rem; }

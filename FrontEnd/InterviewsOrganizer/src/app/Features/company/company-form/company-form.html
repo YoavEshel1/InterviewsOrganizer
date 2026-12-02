@@ -1,17 +1,12 @@
 
-    <div class="actions">
-        <button matButton="outlined" type="button" [disabled]="saving() || (!form.dirty && !isCreating())" (click)="cancel()">Cancel</button>
-        <button matButton="filled" type="button" [disabled]="saving() || (!form.dirty && !isCreating())" (click)="saveChanges()">Save changes</button>
-    </div>
-
-
     <header class="card-header">
-        <span class="brand-badge">
-            <mat-icon svgIcon="sp-company" />
-        </span>
         <div class="card-heading">
             <h2 class="card-title">{{ isCreating() ? 'New company' : 'Company details' }}</h2>
             <p class="card-subtitle">Manage company details, positions, and interview history.</p>
+        </div>
+        <div class="actions">
+            <button matButton="outlined" type="button" [disabled]="saving() || (!form.dirty && !isCreating())" (click)="cancel()">Cancel</button>
+            <button matButton="filled" type="button" [disabled]="saving() || (!form.dirty && !isCreating())" (click)="saveChanges()">Save changes</button>
         </div>
     </header>
 

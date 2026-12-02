@@ -1,15 +1,23 @@
 <mat-card class="position-card">
     <header class="card-header">
-        <span class="brand-badge">
-            <mat-icon svgIcon="sp-position" />
-        </span>
-        <div>
-            <h3 class="card-title">{{ position() ? 'Position details' : 'New position' }}</h3>
-            <p class="card-subtitle">Which role are you applying for?</p>
+        <h3 class="card-title">{{ position() ? 'Position details' : 'New position' }}</h3>
+        <div class="actions">
+            @if (position()) {
+            <button matButton="outlined" type="button" [disabled]="saving()" (click)="deletePosition()">Delete</button>
+            }
+            <button matButton="outlined" type="button" [disabled]="saving()" (click)="cancelled.emit()">Cancel</button>
+            <button matButton="filled" type="button" [disabled]="saving()" (click)="onSubmit()">
+                @if (saving()) { <mat-spinner diameter="20" /><span>Saving...</span> }
+                @else { <span>Save position</span> }
+            </button>
         </div>
     </header>
-
-    <form class="position-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <mat-expansion-panel [expanded]="expanded()" (opened)="expanded.set(true)" (closed)="expanded.set(false)">
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ position()?.title || 'New position' }}</mat-panel-title>
+        @if (position(); as current) { <mat-panel-description><span class="status-pill">{{ statusLabel(current.status) }}</span></mat-panel-description> }
+      </mat-expansion-panel-header>
+      <form class="position-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
         <mat-form-field appearance="outline">
             <mat-label>Job title</mat-label>
             <input matInput type="text" formControlName="title" />
@@ -46,24 +54,9 @@
             }
         </mat-form-field>
 
-        @if (errorMessage()) {
-        <div class="form-error" role="alert">{{ errorMessage() }}</div>
-        }
-
-        <div class="actions">
-            @if (position()) {
-            <button matButton="outlined" type="button"
-             [disabled]="saving()" (click)="deletePosition()">Delete</button>
-            }
-            <button matButton="outlined" type="button" [disabled]="saving()" (click)="cancelled.emit()">Cancel</button>
-            <button matButton="filled" type="submit" [disabled]="saving()">
-                @if (saving()) {
-                <mat-spinner diameter="20" />
-                <span>Saving...</span>
-                } @else {
-                <span>Save position</span>
-                }
-            </button>
-        </div>
-    </form>
+      </form>
+    </mat-expansion-panel>
+    @if (errorMessage()) {
+    <div class="form-error" role="alert">{{ errorMessage() }}</div>
+    }
 </mat-card>

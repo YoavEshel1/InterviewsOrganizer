@@ -10,14 +10,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { localDateString, parseLocalDate } from '../../../shared/functions/time';
 import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
 import { Interview, InterviewFeeling, InterviewValues } from '../../models/interview';
-
-const feelings: ReadonlyArray<{ value: InterviewFeeling; label: string; icon: string }> = [
-  { value: 1, label: 'Awesome', icon: 'sentiment-very-satisfied' },
-  { value: 2, label: 'Good', icon: 'sentiment-satisfied' },
-  { value: 3, label: 'OK', icon: 'sentiment-neutral' },
-  { value: 4, label: 'Bad', icon: 'sentiment-dissatisfied' },
-  { value: 5, label: 'Disaster', icon: 'sentiment-very-dissatisfied' },
-];
+import { INTERVIEW_FEELINGS } from '../interview-feelings';
 
 @Component({
   selector: 'app-interview-form',
@@ -32,7 +25,7 @@ export class InterviewForm {
   readonly busy = input(false);
   readonly saved = output<InterviewValues>();
   readonly deleted = output<void>();
-  protected readonly feelings = feelings;
+  protected readonly feelings = INTERVIEW_FEELINGS;
   protected readonly form = inject(NonNullableFormBuilder).group({
     date: new FormControl<Date | null>(null, Validators.required),
     feeling: new FormControl<InterviewFeeling>(3, { nonNullable: true, validators: [Validators.required, Validators.min(1), Validators.max(5)] }),

@@ -17,7 +17,7 @@
           [attr.aria-pressed]="form.controls.feeling.value === feeling.value"
           [class.active]="form.controls.feeling.value === feeling.value"
           [disabled]="busy()" (click)="selectFeeling(feeling.value)">
-          <mat-icon [class]="feeling.icon" aria-hidden="true" />
+          <mat-icon aria-hidden="true">{{ feeling.icon }}</mat-icon>
         </button>
       }
     </div>

@@ -11,7 +11,7 @@ export class ConfirmationService {
     //firstValueFrom converts the observable returned by afterClosed() 
     // into a promise, allowing us to use async/await.
     return firstValueFrom(
-      this.dialog.open(ConfirmationDialog, { data, maxWidth: '90vw' })
+      this.dialog.open(ConfirmationDialog, { data, width: 'min(92vw, 28rem)', maxWidth: 'min(92vw, 28rem)' })
       //afterClosed() returns an observable that emits when the dialog is closed.
         .afterClosed()
         // Map the result to a boolean indicating whether the user confirmed.

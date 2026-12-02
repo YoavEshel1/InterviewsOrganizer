@@ -1,13 +1,14 @@
 // Global styles entry point
 @use '@angular/material' as mat;
 @use 'base/colors';
+@use 'material-icons/iconfont/filled.css';
 
 @include mat.core();
 
 $theme: mat.define-theme((
   color: (
     theme-type: light,
-    primary: mat.$azure-palette,
+    primary: mat.$blue-palette,
   ),
 ));
 
@@ -26,4 +27,5 @@ body {
   padding: 0;
   background-color: var(--color-bg);
   color: var(--color-text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }

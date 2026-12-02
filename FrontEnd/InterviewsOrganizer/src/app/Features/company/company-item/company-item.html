@@ -1,7 +1,12 @@
-<div class="item" cdkDrag (click)="selectCompany()" [class.selected]="isSelected()">
+<div class="item" cdkDrag role="button" tabindex="0" (click)="selectCompany()"
+    (keydown.enter)="selectCompany()" (keydown.space)="$event.preventDefault(); selectCompany()" [class.selected]="isSelected()">
     <div class="drag-handle" cdkDragHandle title="Drag to reorder" (click)="$event.stopPropagation()">&#9776;</div>
-    <div>
-        <img [src]="company().logoUrl" alt="{{ company().name }} logo" class="company-logo">
+    <div class="company-avatar">
+        @if (company().logoUrl && !logoFailed()) {
+          <img [src]="company().logoUrl" [alt]="company().name + ' logo'" class="company-logo" (error)="logoFailed.set(true)">
+        } @else {
+          <span aria-hidden="true">{{ initials() }}</span>
+        }
     </div>
     <div>
         <div><b>{{ company().name }}</b></div>
@@ -10,7 +15,7 @@
                 Loading positions...
             } @else if (positions().error()) {
                 <span role="alert">Could not load positions.</span>
-                <button type="button" (click)="retryPositions($event)">Try again</button>
+                <button type="button" (keydown)="$event.stopPropagation()" (click)="retryPositions($event)">Try again</button>
             } @else if (positions().hasValue()) {
                 {{ positions().value()[0]?.title || 'No positions defined' }}
             }

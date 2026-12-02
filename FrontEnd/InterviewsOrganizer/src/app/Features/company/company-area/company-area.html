@@ -1,7 +1,11 @@
-<div class="company-area-grid" [attr.data-mobile-step]="mobileStep()" [class.has-right-column]="isRightColumnOpen()">
+<div class="company-area-grid" [attr.data-mobile-step]="mobileNavigation.step()" [class.has-right-column]="isRightColumnOpen()">
 
     <!--Middle column -->
     <mat-card class="middle-column-card">
+        <div class="mobile-back-bar">
+            <button mat-icon-button type="button" aria-label="Back to companies" (click)="backToCompanies()"><mat-icon>arrow_back</mat-icon></button>
+            <div><strong>Companies</strong><span>{{ company()?.name || 'New company' }}</span></div>
+        </div>
         <div class="pinned-company-form">
             <app-company-form [company]="company()" [isCreating]="isCreatingCompany()" />
         </div>
@@ -19,10 +23,10 @@
     <!-- Right column -->
     @if (isRightColumnOpen()) {
     <mat-card class="right-column-card">
-        <!-- button only for mobile -->
-        <button type="button" class="mobile-back-btn" (click)="closeRightColumn()">
-            ← Back to {{ company()?.name }} positions
-        </button>
+        <div class="mobile-back-bar">
+            <button mat-icon-button type="button" aria-label="Back to positions" (click)="closeRightColumn()"><mat-icon>arrow_back</mat-icon></button>
+            <div><strong>{{ company()?.name }} / Positions</strong><span>{{ selectedPosition()?.title || 'New position' }}</span></div>
+        </div>
 
         <div class="right-scroll-area">
             <app-position-form [companyId]="company()?.id ?? ''" [position]="selectedPosition()"

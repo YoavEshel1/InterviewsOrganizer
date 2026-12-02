@@ -10,10 +10,11 @@ import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { DomSanitizer } from '@angular/platform-browser';
 import { finalize, map, Observable } from 'rxjs';
 import { getServerErrorMessage } from '../../../core/auth/server-error';
-import { Position, POSITION_STATUS, POSITION_STATUS_OPTIONS, PositionStatus } from '../../models/position';
+import { Position, POSITION_STATUS, POSITION_STATUS_OPTIONS, PositionStatus, positionStatusLabel } from '../../models/position';
 import { START_PAGE_ICONS } from '../../start-page/start-page-icons';
 import { PositionService } from '../position.service';
 import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
@@ -39,6 +40,7 @@ function toDateOnly(date: Date): string {
     MatCardModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    MatExpansionModule,
   ],
   providers: [provideNativeDateAdapter()],
   templateUrl: './position-form.html',
@@ -56,6 +58,8 @@ export class PositionForm {
   readonly deleted = output<Position>();
 
   protected readonly statusOptions = POSITION_STATUS_OPTIONS;
+  protected readonly statusLabel = positionStatusLabel;
+  protected readonly expanded = signal(false);
   protected readonly saving = signal(false);
   protected readonly errorMessage = signal('');
 
@@ -79,6 +83,7 @@ export class PositionForm {
     }, this.destroyRef);
     effect(() => {
       const position = this.position();
+      this.expanded.set(!position);
       if (!this.form.dirty) this.resetForm(position);
     });
     effect(() => {
@@ -110,6 +115,7 @@ export class PositionForm {
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.expanded.set(true);
       return;
     }
 

@@ -16,7 +16,14 @@
       (opened)="expandedChange.emit({id: interview.id, expanded: true})"
       (closed)="expandedChange.emit({id: interview.id, expanded: false})">
       <mat-expansion-panel-header>
-        <mat-panel-title>{{ interview.date ? (interview.date.slice(0, 10) | date:'MMM d, y') : 'No date set' }}</mat-panel-title>
+        <mat-panel-title>
+          @for (feeling of feelings; track feeling.value) {
+            @if (feeling.value === interview.feeling) {
+              <mat-icon [attr.aria-label]="feeling.label">{{ feeling.icon }}</mat-icon>
+            }
+          }
+          {{ interview.date ? (interview.date.slice(0, 10) | date:'MMM d, y') : 'No date set' }}
+        </mat-panel-title>
         <mat-panel-description><span class="notes">{{ interview.notes || 'No notes yet' }}</span></mat-panel-description>
       </mat-expansion-panel-header>
       <app-interview-form [interview]="interview" [busy]="busy()"

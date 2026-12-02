@@ -3,17 +3,18 @@
 // Use var(--color-*) in any component or global SCSS file.
 :root {
   // Brand
-  --color-primary:        #1a73e8;   // primary actions, links, active states
-  --color-primary-dark:   #1558b0;   // hover/focus on primary
-  --color-primary-light:  #d2e3fc;   // subtle highlights, badges
+  --color-primary:        #4f46e5;
+  --color-primary-dark:   #3730a3;
+  --color-primary-light:  #e8e7ff;
 
   // Surface / Layout
-  --color-bg:             #f5f7fa;   // page background
+  --color-bg:             #f4f6fa;
+  --color-sidebar:        #eceff5;
   --color-surface:        #ffffff;   // cards, panels, dialogs
   --color-surface-raised: #eef1f6;   // hover rows, secondary panels
 
   // Borders & Dividers
-  --color-border:         #dce1e9;   // default border/divider
+  --color-border:         #e2e8f0;
   --color-border-strong:  #b0b8c4;   // emphasized borders
 
   // Text
@@ -35,6 +36,6 @@
   --color-chrome-bg:      #ffffff;
   --color-chrome-border:  #dce1e9;
 
-  --color-item-selected-bg: cornflowerblue;   // background for selected items
+  --color-item-selected-bg: #f1f0ff;
 }
 // ─────────────────────────────────────────────────────────────────────────────

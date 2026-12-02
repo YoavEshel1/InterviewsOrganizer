@@ -1,28 +1,15 @@
 .main-area {
   display: flex;
-  flex-direction: row;
-  gap: 20px;
-  margin: 0;
-  height: calc(100dvh - 100px);
+  gap: 1.25rem;
+  min-width: 0;
+  height: calc(100dvh - 6.25rem);
+}
+.sidebar-column { flex: 0 0 min(28%, 22rem); min-width: 0; }
+.workspace-column { flex: 1; min-width: 0; }
 
-  > div:first-child {
-    flex: 0 1 500px;
-    min-width: 0;
-  }
-
-  > div:last-child {
-    flex: 1 1 640px;
-    min-width: 0;
-  }
-
-  @media (max-width: 1023px) {
-    flex-direction: column;
-    height: auto;
-
-    > div:first-child,
-    > div:last-child {
-      flex: 0 1 auto;
-      width: 100%;
-    }
-  }
+@media (max-width: 959px) {
+  .main-area { display: block; width: 100%; height: auto; }
+  .sidebar-column, .workspace-column { width: 100%; min-width: 0; }
+  .main-area[data-mobile-step='companies'] .workspace-column,
+  .main-area:not([data-mobile-step='companies']) .sidebar-column { display: none; }
 }

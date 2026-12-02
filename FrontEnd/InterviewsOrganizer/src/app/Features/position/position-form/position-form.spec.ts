@@ -102,4 +102,31 @@ describe('PositionForm', () => {
     expect(positionService.update).toHaveBeenCalledWith('c1', 'p1', updated);
     expect(emitted).toEqual([{ ...saved, ...updated }]);
   });
+
+  it('starts existing position details collapsed and keeps the summary and actions visible', () => {
+    const fixture = createComponent();
+    fixture.componentRef.setInput('position', saved);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel').classList.contains('mat-expanded')).toBe(false);
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header').textContent).toContain('Engineer');
+    expect(fixture.nativeElement.querySelector('.actions').textContent).toContain('Save');
+  });
+
+  it('opens collapsed details when validation fails and displays server errors outside the panel', () => {
+    const fixture = createComponent();
+    fixture.componentRef.setInput('position', saved);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component['form'].controls.title.setValue('');
+    component['onSubmit']();
+    expect(component['expanded']()).toBe(true);
+
+    component['expanded'].set(false);
+    component['form'].controls.title.setValue('Engineer');
+    positionService.update.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 400, error: 'Save failed.' })));
+    component['onSubmit']();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Save failed.');
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel [role="alert"]')).toBeNull();
+  });
 });

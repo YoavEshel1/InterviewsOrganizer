@@ -1,15 +1,15 @@
 .positions {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-top: 24px;
+  gap: 1rem;
+  padding-top: 1.5rem;
 }
 
 .positions-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: .75rem;
 
   .card-title {
     margin: 0;

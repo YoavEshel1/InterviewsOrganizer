@@ -1,11 +1,11 @@
 @if (showStartPage()) {
 <app-start-page />
 } @else {
-<div class="main-area">
-    <div>
+<div class="main-area" [attr.data-mobile-step]="mobileNavigation.step()">
+    <div class="sidebar-column">
         <app-company-list></app-company-list>
     </div>
-    <div>
+    <div class="workspace-column">
         @if (isCreatingCompany()) {
         <app-company-area [isCreatingCompany]="true" />
         } @else {

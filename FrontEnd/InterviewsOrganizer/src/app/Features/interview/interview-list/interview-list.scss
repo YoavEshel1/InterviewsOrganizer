@@ -1,3 +1,6 @@
 :host { display: block; width: 100%; }
 mat-panel-description { min-width: 0; }
 .notes { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+mat-panel-title { align-items: center; gap: .5rem; min-width: 0; }
+mat-panel-title mat-icon { color: var(--color-primary); flex: none; }
+mat-expansion-panel { border: 1px solid var(--color-border); border-radius: .75rem; margin-bottom: .5rem; }

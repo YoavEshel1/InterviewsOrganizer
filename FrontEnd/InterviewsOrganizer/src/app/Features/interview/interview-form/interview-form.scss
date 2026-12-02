@@ -1,12 +1,7 @@
 :host { display: block; width: 100%; }
-.interview-form { display: flex; flex-direction: column; gap: 8px; }
-.feelings { border: 0; padding: 0; margin: 0 0 12px; color: var(--color-text-secondary); }
-.feeling-options { display: flex; flex-wrap: wrap; gap: 4px; }
-.feeling-options mat-icon { background-color: currentColor; mask-size: contain; mask-repeat: no-repeat; }
-.sentiment-very-satisfied { mask-image: url('/assets/icons/sentiment_very_satisfied.svg'); }
-.sentiment-satisfied { mask-image: url('/assets/icons/sentiment_satisfied.svg'); }
-.sentiment-neutral { mask-image: url('/assets/icons/sentiment_neutral.svg'); }
-.sentiment-dissatisfied { mask-image: url('/assets/icons/sentiment_dissatisfied.svg'); }
-.sentiment-very-dissatisfied { mask-image: url('/assets/icons/sentiment_very_dissatisfied.svg'); }
-.active { color: var(--color-primary-dark); background: var(--color-primary-light); }
-.actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.interview-form { display: flex; flex-direction: column; gap: .5rem; }
+.feelings { border: 0; padding: 0; margin: 0 0 .75rem; color: var(--color-text-secondary); }
+.feeling-options { display: flex; flex-wrap: wrap; gap: .25rem; }
+.feeling-options button { min-width: 44px; min-height: 44px; }
+.feeling-options .active { color: var(--color-primary-dark); background: var(--color-primary-light); }
+.actions { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; }

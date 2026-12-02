@@ -11,6 +11,7 @@ import { PositionForm } from '../../position/position-form/position-form';
 import { CompanyService } from '../companyService';
 import { CompanyArea } from './company-area';
 import { InterviewService } from '../../interview/interview.service';
+import { MobileNavigationService } from '../../../shared/mobile-navigation.service';
 
 describe('CompanyArea default position selection', () => {
   const first = { id: 'p1', companyId: 'c1', title: 'Engineer', applyDate: null, status: 0 as const };
@@ -97,6 +98,40 @@ describe('CompanyArea default position selection', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.selectedPosition()?.id).toBe('p1');
     expect(form['form'].controls.title.value).toBe('Unsaved');
+  });
+
+  it('respects discard confirmation when navigating back to companies or reopening the selected position', async () => {
+    http.expectOne('/api/companies/c1/positions').flush([first]);
+    await settle();
+    const mobile = TestBed.inject(MobileNavigationService);
+    mobile.step.set('positions');
+    const form = fixture.debugElement.query(By.directive(PositionForm)).componentInstance as PositionForm;
+    form['form'].controls.title.markAsDirty();
+    const confirm = vi.mocked(TestBed.inject(ConfirmationService).confirm);
+    confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    await fixture.componentInstance.backToCompanies();
+    expect(mobile.step()).toBe('positions');
+    await fixture.componentInstance.onSelectPosition(first);
+    expect(mobile.step()).toBe('positions');
+    await fixture.componentInstance.backToCompanies();
+    expect(mobile.step()).toBe('companies');
+  });
+
+  it('confirms unsaved changes before returning from interviews to positions', async () => {
+    http.expectOne('/api/companies/c1/positions').flush([first]);
+    await settle();
+    await fixture.componentInstance.onSelectPosition(first);
+    const mobile = TestBed.inject(MobileNavigationService);
+    const form = fixture.debugElement.query(By.directive(PositionForm)).componentInstance as PositionForm;
+    form['form'].controls.title.markAsDirty();
+    const confirm = vi.mocked(TestBed.inject(ConfirmationService).confirm);
+    confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    await fixture.componentInstance.closeRightColumn();
+    expect(mobile.step()).toBe('interviews');
+    expect(fixture.componentInstance.isRightColumnOpen()).toBe(true);
+    await fixture.componentInstance.closeRightColumn();
+    expect(mobile.step()).toBe('positions');
+    expect(fixture.componentInstance.isRightColumnOpen()).toBe(false);
   });
 
   it('does not select a position from an empty list', async () => {
