@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 import { ConfirmationService } from '../../../shared/confirmation-dialog/confirmation.service';
+import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
 import { InterviewForm } from '../interview-form/interview-form';
 import { InterviewArea } from './interview-area';
 
@@ -44,6 +45,61 @@ describe('InterviewArea', () => {
     const form = fixture.debugElement.query(By.directive(InterviewForm)).componentInstance as InterviewForm;
     expect(form['form'].controls.feeling.value).toBe(1);
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header mat-icon').textContent.trim()).toBe('sentiment_very_satisfied');
+  });
+
+  it('shows each saved feeling in both the header and form, including legacy unset values', async () => {
+    const { fixture, http } = setup();
+    const values = [undefined, null, 0, 1, 2, 3, 4, 5];
+    http.expectOne('/api/positions/p1/interviews').flush(values.map((feeling, index) => ({
+      ...interview, id: `i${index}`, feeling,
+    })));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const icons = Array.from(fixture.nativeElement.querySelectorAll('mat-expansion-panel-header mat-icon'))
+      .map((icon) => (icon as HTMLElement).textContent?.trim());
+    expect(icons).toEqual([
+      'sentiment_neutral', 'sentiment_neutral', 'sentiment_neutral',
+      'sentiment_very_satisfied', 'sentiment_satisfied', 'sentiment_neutral',
+      'sentiment_dissatisfied', 'sentiment_very_dissatisfied',
+    ]);
+    const forms = fixture.debugElement.queryAll(By.directive(InterviewForm));
+    expect(forms.map((entry) => (entry.componentInstance as InterviewForm)['form'].controls.feeling.value))
+      .toEqual([3, 3, 3, 1, 2, 3, 4, 5]);
+  });
+
+  it('updates and restores the header when a feeling change is discarded', async () => {
+    const { fixture, http } = setup();
+    http.expectOne('/api/positions/p1/interviews').flush([{ ...interview, feeling: 0 }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const header = fixture.nativeElement.querySelector('mat-expansion-panel-header');
+    header.click();
+    fixture.detectChanges();
+    const badButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[aria-label="Bad"]');
+    badButton.click();
+    fixture.detectChanges();
+    expect(header.querySelector('mat-icon').textContent.trim()).toBe('sentiment_dissatisfied');
+    confirmations.confirm.mockResolvedValueOnce(true);
+    await TestBed.inject(WorkspaceChangesService).confirmDiscard();
+    fixture.detectChanges();
+    expect(header.querySelector('mat-icon').textContent.trim()).toBe('sentiment_neutral');
+    expect(fixture.nativeElement.querySelector('button[aria-label="OK"]').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('shows invalid server feelings and prevents saving until a valid feeling is selected', async () => {
+    const { fixture, http } = setup();
+    http.expectOne('/api/positions/p1/interviews').flush([{ ...interview, feeling: 6 }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header').textContent).toContain('Unknown feeling');
+    expect(fixture.nativeElement.textContent).toContain('Select a valid feeling.');
+    const form = fixture.debugElement.query(By.directive(InterviewForm)).componentInstance as InterviewForm;
+    form['save']();
+    http.expectNone((request) => request.method === 'PUT');
+    fixture.nativeElement.querySelector('button[aria-label="Good"]').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header mat-icon').textContent.trim()).toBe('sentiment_satisfied');
   });
 
   it('creates a local draft and posts only on save, then opens and reloads the new interview', async () => {
@@ -52,6 +108,7 @@ describe('InterviewArea', () => {
     fixture.detectChanges();
     fixture.nativeElement.querySelector('button').click();
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header mat-icon').textContent.trim()).toBe('sentiment_neutral');
     http.expectNone((req) => req.method === 'POST');
     const form = fixture.debugElement.query(By.directive(InterviewForm)).componentInstance as InterviewForm;
     form['form'].patchValue({ date: new Date(2026, 10, 29), interviewer: 'Alex', notes: 'Notes' });
@@ -149,16 +206,19 @@ describe('InterviewArea', () => {
     const form = fixture.debugElement.query(By.directive(InterviewForm)).componentInstance as InterviewForm;
     form['form'].controls.notes.setValue('Updated');
     form['form'].controls.notes.markAsDirty();
+    form['selectFeeling'](2);
     form['save']();
     const request = http.expectOne({ method: 'PUT', url: '/api/positions/p1/interviews/i1' });
     expect(request.request.body.notes).toBe('Updated');
-    request.flush({ date: interview.date, feeling: 3, interviewer: 'Alex', notes: 'Updated' });
+    expect(request.request.body.feeling).toBe(2);
+    request.flush({ date: interview.date, feeling: 2, interviewer: 'Alex', notes: 'Updated' });
     fixture.detectChanges();
     TestBed.tick();
-    http.expectOne('/api/positions/p1/interviews').flush([{ ...interview, notes: 'Updated' }]);
+    http.expectOne('/api/positions/p1/interviews').flush([{ ...interview, feeling: 2, notes: 'Updated' }]);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(form['form'].pristine).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Updated');
+    expect(fixture.nativeElement.querySelector('mat-expansion-panel-header mat-icon').textContent.trim()).toBe('sentiment_satisfied');
   });
 });

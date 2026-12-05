@@ -4,7 +4,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
 import { Interview, InterviewValues } from '../../models/interview';
 import { InterviewForm } from '../interview-form/interview-form';
-import { INTERVIEW_FEELINGS } from '../interview-feelings';
+import { getInterviewFeeling } from '../interview-feelings';
 
 export interface InterviewSave {
   id: string | null;
@@ -27,7 +27,7 @@ export class InterviewList {
   readonly deleted = output<string | null>();
   readonly expandedChange = output<{ id: string; expanded: boolean }>();
   private readonly forms = viewChildren(InterviewForm);
-  protected readonly feelings = INTERVIEW_FEELINGS;
+  protected readonly getFeeling = getInterviewFeeling;
 
   markSaved(id: string): void {
     this.forms().find((form) => form.interview()?.id === id)?.markSaved();

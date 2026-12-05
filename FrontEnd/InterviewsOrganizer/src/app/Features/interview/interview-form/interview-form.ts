@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { provideNativeDateAdapter } from '@angular/material/core';
@@ -10,7 +11,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { localDateString, parseLocalDate } from '../../../shared/functions/time';
 import { WorkspaceChangesService } from '../../../shared/workspace-changes.service';
 import { Interview, InterviewFeeling, InterviewValues } from '../../models/interview';
-import { INTERVIEW_FEELINGS } from '../interview-feelings';
+import { DEFAULT_INTERVIEW_FEELING, getInterviewFeeling, INTERVIEW_FEELINGS, normalizeInterviewFeeling } from '../interview-feelings';
 
 @Component({
   selector: 'app-interview-form',
@@ -28,10 +29,14 @@ export class InterviewForm {
   protected readonly feelings = INTERVIEW_FEELINGS;
   protected readonly form = inject(NonNullableFormBuilder).group({
     date: new FormControl<Date | null>(null, Validators.required),
-    feeling: new FormControl<InterviewFeeling>(3, { nonNullable: true, validators: [Validators.required, Validators.min(1), Validators.max(5)] }),
+    feeling: new FormControl<number>(DEFAULT_INTERVIEW_FEELING, {
+      nonNullable: true,
+      validators: [(control) => getInterviewFeeling(control.value) ? null : { invalidFeeling: true }],
+    }),
     interviewer: ['', Validators.maxLength(200)],
     notes: ['', Validators.maxLength(2000)],
   });
+  readonly feeling = toSignal(this.form.controls.feeling.valueChanges, { initialValue: this.form.controls.feeling.value });
   private readonly changes = inject(WorkspaceChangesService);
   private currentId: string | null | undefined;
 
@@ -55,7 +60,7 @@ export class InterviewForm {
     const interview = this.interview();
     this.form.reset({
       date: interview ? parseLocalDate(interview.date) : new Date(),
-      feeling: interview?.feeling ?? 3,
+      feeling: normalizeInterviewFeeling(interview?.feeling),
       interviewer: interview?.interviewer ?? '',
       notes: interview?.notes ?? '',
     });
@@ -79,6 +84,11 @@ export class InterviewForm {
     }
     const { date, feeling, interviewer, notes } = this.form.getRawValue();
     if (!date) return;
-    this.saved.emit({ date: localDateString(date), feeling, interviewer: interviewer.trim() || null, notes: notes.trim() || null });
+    const option = getInterviewFeeling(feeling);
+    if (!option) {
+      this.form.controls.feeling.setErrors({ invalidFeeling: true });
+      return;
+    }
+    this.saved.emit({ date: localDateString(date), feeling: option.value, interviewer: interviewer.trim() || null, notes: notes.trim() || null });
   }
 }

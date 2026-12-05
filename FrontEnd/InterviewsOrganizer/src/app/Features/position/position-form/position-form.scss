@@ -1,12 +1,78 @@
-:host { display: block; width: 100%; min-width: 0; }
-.position-card { padding: 1rem; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); box-shadow: none; }
-.card-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.card-title { margin: 0; font-size: 1.125rem; }
-.actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
-.actions button span, .actions button mat-spinner { vertical-align: middle; }
-.position-form { display: flex; flex-direction: column; gap: .375rem; }
-.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.status-pill { padding: .25rem .75rem; border-radius: .75rem; background: var(--color-primary-light); color: var(--color-primary-dark); }
-.form-error { padding: .75rem; border-radius: .75rem; background: var(--color-error-light); color: var(--color-error); }
-mat-expansion-panel { border: 1px solid var(--color-border); border-radius: .75rem; box-shadow: none; }
-@media (max-width: 30rem) { .row { grid-template-columns: 1fr; } }
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.position-card {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    box-shadow: none;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+
+.actions button span,
+.actions button mat-spinner {
+    vertical-align: middle;
+}
+
+.position-form {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.status-pill {
+    padding: .25rem .75rem;
+    border-radius: .75rem;
+    background: var(--color-primary-light);
+    color: var(--color-primary-dark);
+}
+
+.form-error {
+    padding: .75rem;
+    border-radius: .75rem;
+    background: var(--color-error-light);
+    color: var(--color-error);
+}
+
+mat-expansion-panel {
+    border: 1px solid var(--color-border);
+    border-radius: .75rem;
+    box-shadow: none;
+    padding: 0.75rem;
+}
+
+@media (max-width: 30rem) {
+    .row {
+        grid-template-columns: 1fr;
+    }
+}

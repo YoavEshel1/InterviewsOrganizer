@@ -4,10 +4,15 @@
       (opened)="expandedChange.emit({id: 'draft', expanded: true})"
       (closed)="expandedChange.emit({id: 'draft', expanded: false})">
       <mat-expansion-panel-header>
-        <mat-panel-title>New interview</mat-panel-title>
+        <mat-panel-title>
+          @if (getFeeling(draftForm.feeling()); as feeling) {
+            <mat-icon [attr.aria-label]="feeling.label">{{ feeling.icon }}</mat-icon>
+          }
+          New interview
+        </mat-panel-title>
         <mat-panel-description>Unsaved draft</mat-panel-description>
       </mat-expansion-panel-header>
-      <app-interview-form [interview]="null" [busy]="busy()"
+      <app-interview-form #draftForm [interview]="null" [busy]="busy()"
         (saved)="saved.emit({id: null, values: $event})" (deleted)="deleted.emit(null)" />
     </mat-expansion-panel>
   }
@@ -17,16 +22,16 @@
       (closed)="expandedChange.emit({id: interview.id, expanded: false})">
       <mat-expansion-panel-header>
         <mat-panel-title>
-          @for (feeling of feelings; track feeling.value) {
-            @if (feeling.value === interview.feeling) {
-              <mat-icon [attr.aria-label]="feeling.label">{{ feeling.icon }}</mat-icon>
-            }
+          @if (getFeeling(interviewForm.feeling()); as feeling) {
+            <mat-icon [attr.aria-label]="feeling.label">{{ feeling.icon }}</mat-icon>
+          } @else {
+            <span>Unknown feeling</span>
           }
           {{ interview.date ? (interview.date.slice(0, 10) | date:'MMM d, y') : 'No date set' }}
         </mat-panel-title>
         <mat-panel-description><span class="notes">{{ interview.notes || 'No notes yet' }}</span></mat-panel-description>
       </mat-expansion-panel-header>
-      <app-interview-form [interview]="interview" [busy]="busy()"
+      <app-interview-form #interviewForm [interview]="interview" [busy]="busy()"
         (saved)="saved.emit({id: interview.id, values: $event})" (deleted)="deleted.emit(interview.id)" />
     </mat-expansion-panel>
   }

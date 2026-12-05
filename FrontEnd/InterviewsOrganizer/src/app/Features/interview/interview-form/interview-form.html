@@ -21,6 +21,9 @@
         </button>
       }
     </div>
+    @if (form.controls.feeling.hasError('invalidFeeling')) {
+      <p role="alert">Select a valid feeling.</p>
+    }
   </fieldset>
 
   <mat-form-field appearance="outline">
