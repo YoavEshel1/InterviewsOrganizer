@@ -22,3 +22,5 @@ BackEnd/InterviewsOrganizer/Logs/
 /BackEnd/InterviewsOrganizer.Shared/bin/Debug/net10.0
 /BackEnd/InterviewsOrganizer.Shared/obj
 /BackEnd/keys/key-14b63214-4efd-4111-b5ec-a2353224d506.xml
+/BackEnd/initCompanyList/bin/Debug/net10.0
+/BackEnd/initCompanyList/obj
