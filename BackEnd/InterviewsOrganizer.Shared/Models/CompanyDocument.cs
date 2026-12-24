@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace InitCompanyList.Models;
+namespace InterviewsOrganizer.Shared.Models;
 
 /// <summary>
 /// A normalized Israeli city name mapped to its geographic coordinates.
@@ -30,7 +30,8 @@ public record CompanyDocument(
     string? NormalizedDomain,
     string NormalizedName,
     DateTimeOffset LastUpdatedUtc,
-    [property: JsonPropertyName("address")] List<string> Address
+    [property: JsonPropertyName("address")] List<string> Address,
+    [property: JsonPropertyName("lastSearchedUtc")] DateTime? LastSearchedUtc
 );
 
 /// <summary>
@@ -42,21 +43,4 @@ public record CompanyLookupProjection(
     string? NormalizedDomain,
     string? NormalizedName,
     DateTimeOffset LastUpdatedUtc
-);
-
-/// <summary>
-/// Strongly-typed result of the Azure OpenAI Structured Outputs enrichment call for a single company.
-/// </summary>
-public record AiCompanyEnrichment(
-    bool IsActive,
-    string Description,
-    string? UpdatedWebsite,
-    string Sector,
-    string? Stage,
-    string? EmployeesRange,
-    int? FoundedYear,
-    long? RaisedUsd,
-    string? AcquiredBy,
-    List<string> IsraeliCities,
-    List<string> Address
 );

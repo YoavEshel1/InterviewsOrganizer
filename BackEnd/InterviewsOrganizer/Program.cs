@@ -17,7 +17,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Azure.Cosmos;
+using OpenAI;
+using OpenAI.Chat;
 using Serilog;
+using System.ClientModel;
 using System.Text;
 
 // Bootstrap logger: captures anything that happens before the host (and its configured
@@ -138,6 +142,11 @@ try
     builder.Services.AddScoped<IInterviewService, InterviewService>();
     builder.Services.AddScoped<IInterviewRepository, InterviewRepository>();
     builder.Services.AddScoped<IChatService, ChatService>();
+    builder.Services.AddScoped<ICompanyCatalogRepository, CompanyCatalogRepository>();
+    builder.Services.AddScoped<IJobSearchCacheRepository, JobSearchCacheRepository>();
+    builder.Services.AddScoped<IJobExtractionAiService, JobExtractionAiService>();
+    builder.Services.AddScoped<IJobDiscoveryService, JobDiscoveryService>();
+    builder.Services.AddScoped<IJobSearchRequestService, JobSearchRequestService>();
     builder.Services.AddScoped<IUserCleanupService, UserCleanupService>();
     builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
     builder.Services.AddScoped<IUserProfileService, UserProfileService>();
@@ -151,6 +160,47 @@ try
     // Keeps the HttpClient instance alive for the lifetime of the application, which is more efficient than creating a new instance for each request.
     // To use it use _httpClientFactory.CreateClient("Turnstile")
     builder.Services.AddHttpClient("Turnstile");
+    builder.Services.AddHttpClient<IParallelJobSearchService, ParallelJobSearchService>((sp, client) =>
+    {
+        var configuration = sp.GetRequiredService<IConfiguration>();
+        var parallelApiKey = configuration["PARALLEL_API_KEY"]
+            ?? throw new InvalidOperationException("Missing 'PARALLEL_API_KEY' in User Secrets.");
+
+        client.BaseAddress = new Uri("https://api.parallel.ai/v1/");
+        client.DefaultRequestHeaders.Add("x-api-key", parallelApiKey);
+    });
+
+    builder.Services.AddSingleton(sp =>
+    {
+        var configuration = sp.GetRequiredService<IConfiguration>();
+        var cosmosConnectionString = configuration["COSMOS_CONN"]
+            ?? throw new InvalidOperationException("Missing 'COSMOS_CONN' in User Secrets.");
+
+        return new CosmosClient(cosmosConnectionString, new CosmosClientOptions
+        {
+            SerializerOptions = new CosmosSerializationOptions
+            {
+                PropertyNamingPolicy = CosmosPropertyNamingPolicy.CamelCase
+            }
+        });
+    });
+
+    builder.Services.AddSingleton(sp =>
+    {
+        var configuration = sp.GetRequiredService<IConfiguration>();
+        var endpoint = configuration["AOAI_ENDPOINT"]
+            ?? throw new InvalidOperationException("Missing 'AOAI_ENDPOINT' in User Secrets.");
+        var apiKey = configuration["AOAI_KEY"]
+            ?? throw new InvalidOperationException("Missing 'AOAI_KEY' in User Secrets.");
+        var deploymentName = configuration["AOAI_DEPLOYMENT"] ?? "gpt-5.4-mini";
+
+        var openAiClientOptions = new OpenAIClientOptions
+        {
+            Endpoint = new Uri($"{endpoint.TrimEnd('/')}/openai/v1/")
+        };
+        var openAiClient = new OpenAIClient(new ApiKeyCredential(apiKey), openAiClientOptions);
+        return openAiClient.GetChatClient(deploymentName);
+    });
 
     // Azure Communication Services Email: bind options and register a singleton EmailClient,
     // which is thread-safe and intended to be reused across requests.

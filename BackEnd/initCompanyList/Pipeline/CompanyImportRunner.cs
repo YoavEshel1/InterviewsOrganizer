@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using InitCompanyList.Data;
 using InitCompanyList.Models;
 using InitCompanyList.Services;
+using InterviewsOrganizer.Shared.Models;
 
 namespace InitCompanyList.Pipeline;
 
@@ -262,7 +263,8 @@ public class CompanyImportRunner
                 NormalizedDomain: normalizedDomain,
                 NormalizedName: normalizedName,
                 LastUpdatedUtc: now,
-                Address: aiResult.Address ?? []
+                Address: aiResult.Address ?? [],
+                LastSearchedUtc: null
             );
 
             await _storage.UpsertCompanyAsync(document, ct);

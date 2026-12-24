@@ -2,8 +2,7 @@
   <Folder Name="/.github/">
     <File Path="InterviewsOrganizer/.github/copilot-instructions.md" />
   </Folder>
-  <Project Path="../Tools/CompanyListExtractor/CompanyListExtractor/CompanyListExtractor.csproj" />
-  <Project Path="initCompanyList/initCompanyList.csproj" Id="a746d640-e7c1-4a6b-912f-12417bf70ff2" />
+  <Project Path="initCompanyList/initCompanyList.csproj" DisplayName="InitCompanyList" Id="a746d640-e7c1-4a6b-912f-12417bf70ff2" />
   <Project Path="InterviewsOrganizer.EmailHasher/InterviewsOrganizer.EmailHasher.csproj" />
   <Project Path="InterviewsOrganizer.Shared/InterviewsOrganizer.Shared.csproj" />
   <Project Path="InterviewsOrganizer/InterviewsOrganizer.csproj" />

@@ -1,6 +1,6 @@
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
-using InitCompanyList.Models;
+using InterviewsOrganizer.Shared.Models;
 using Microsoft.Azure.Cosmos;
 
 namespace InitCompanyList.Services;
