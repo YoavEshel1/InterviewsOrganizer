@@ -58,10 +58,12 @@ public class JobSearchRequestService : IJobSearchRequestService
     }
 
     public IAsyncEnumerable<JobSearchStreamEventDto> SearchStreamAsync(
+        string userId,
         JobSearchRequestResult request,
         CancellationToken cancellationToken)
     {
         return _jobDiscoveryService.SearchStreamAsync(
+            userId,
             request.Cities,
             request.JobTitle,
             request.Skills,

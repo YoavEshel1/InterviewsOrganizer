@@ -134,7 +134,11 @@ public class ParallelJobSearchService : IParallelJobSearchService
                     }
                 }
 
-                results.Add(new ParallelSearchResultDto(url, title, excerpts));
+                var publishDate = item.TryGetProperty("publish_date", out var publishDateElement)
+                    ? publishDateElement.GetString()
+                    : null;
+
+                results.Add(new ParallelSearchResultDto(url, title, excerpts, publishDate));
             }
 
             return results;

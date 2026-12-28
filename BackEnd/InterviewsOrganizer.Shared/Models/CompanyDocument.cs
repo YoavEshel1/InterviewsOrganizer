@@ -16,6 +16,7 @@ public record CompanyDocument(
     string UrlName,
     string Name,
     string? Description,
+    string? DescriptionHe,
     string? Website,
     string? CareersUrl,
     string? LogoUrl,

@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using System.Text.Json;
+using InterviewsOrganizer.Models.DTOs;
 using InterviewsOrganizer.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
@@ -19,10 +21,49 @@ public class JobsController : ControllerBase
     };
 
     private readonly IJobSearchRequestService _jobSearchRequestService;
+    private readonly ISubscriptionUsageService _subscriptionUsageService;
+    private readonly IJobReportService _jobReportService;
 
-    public JobsController(IJobSearchRequestService jobSearchRequestService)
+    public JobsController(
+        IJobSearchRequestService jobSearchRequestService,
+        ISubscriptionUsageService subscriptionUsageService,
+        IJobReportService jobReportService)
     {
         _jobSearchRequestService = jobSearchRequestService;
+        _subscriptionUsageService = subscriptionUsageService;
+        _jobReportService = jobReportService;
+    }
+
+    // Returns the current billing-period subscription usage snapshot for the authenticated user.
+    [HttpGet("usage")]
+    [Authorize]
+    public async Task<IActionResult> GetUsageAsync(CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized("User id claim is missing.");
+        }
+
+        var usage = await _subscriptionUsageService.GetUsageAsync(userId, cancellationToken);
+        return Ok(usage);
+    }
+
+    // Removes a reported filled/closed job from the shared job_search_cache. Idempotent: returns
+    // 200 OK even if the job was already absent from the cache.
+    [HttpPost("report-closed")]
+    [Authorize]
+    public async Task<IActionResult> ReportClosedAsync(
+        [FromBody] ReportClosedJobRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.CompanyId) || string.IsNullOrWhiteSpace(request.JobUrl))
+        {
+            return BadRequest("companyId and jobUrl are required.");
+        }
+
+        var response = await _jobReportService.ReportClosedAsync(request, cancellationToken);
+        return Ok(response);
     }
 
     // Streams job search results to the client using Server-Sent Events (SSE).
@@ -62,6 +103,14 @@ public class JobsController : ControllerBase
         // or navigates away), so we stop doing unnecessary work server-side.
         var cancellationToken = HttpContext.RequestAborted;
 
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await Response.WriteAsync("User id claim is missing.");
+            return;
+        }
+
         // Required SSE response headers:
         // - Content-Type: text/event-stream tells the client this is an SSE stream.
         // - Cache-Control: no-cache prevents proxies/browsers from caching/buffering events.
@@ -73,6 +122,7 @@ public class JobsController : ControllerBase
         HttpContext.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();
 
         await foreach (var streamEvent in _jobSearchRequestService.SearchStreamAsync(
+            userId,
             request,
             cancellationToken))
         {

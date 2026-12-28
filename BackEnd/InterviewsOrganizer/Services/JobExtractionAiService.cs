@@ -30,9 +30,12 @@ public class JobExtractionAiService : IJobExtractionAiService
                     "type": "array",
                     "items": { "type": "string" }
                   },
-                  "seniority": { "type": ["string", "null"] }
+                  "seniority": { "type": ["string", "null"] },
+                  "fullDescription": { "type": ["string", "null"] },
+                  "updatedDate": { "type": ["string", "null"] },
+                  "workModel": { "type": ["string", "null"] }
                 },
-                "required": ["url", "title", "location", "summary", "requirements", "seniority"],
+                "required": ["url", "title", "location", "summary", "requirements", "seniority", "fullDescription", "updatedDate", "workModel"],
                 "additionalProperties": false
               }
             }
@@ -85,6 +88,20 @@ public class JobExtractionAiService : IJobExtractionAiService
             4. Extract url, title, location, summary, requirements, and seniority strictly from the provided text.
             5. Zero hallucination: never invent URLs, requirements, location, or title.
             6. If no jobs match, return an empty jobs array.
+            7. fullDescription: preserve ALL concrete details available from the excerpts (responsibilities,
+               requirements, nice-to-haves, perks/benefits, work model) without summarizing them down
+               to just a couple of sentences. If no richer detail than the summary is available, repeat
+               the summary.
+            8. updatedDate: extract the job posting/update date if explicitly present in the excerpt text
+               or in the provided publish_date field, otherwise null. Do not guess.
+            9. workModel: extract "Hybrid", "Remote", or "On-site" only if explicitly mentioned in the
+               text, otherwise null. Do not infer.
+            10. Reject and exclude any job whose excerpt indicates the position is filled, closed, expired,
+                or no longer accepting applications. Treat phrases such as "Sorry, this position has been
+                filled", "This position is no longer available", "Position closed", "No longer accepting
+                applications", "This job posting has expired", "We are no longer hiring for this role", or
+                similar wording as a strong signal to exclude that job entirely from the jobs array, even if
+                it otherwise matches the title/skills/location criteria.
             """;
 
         var options = new ChatCompletionOptions
@@ -120,17 +137,25 @@ public class JobExtractionAiService : IJobExtractionAiService
 
             return response.Jobs
                 .Where(job => !string.IsNullOrWhiteSpace(job.Url) && !string.IsNullOrWhiteSpace(job.Title))
-                .Select(job => new JobPostingDto(
-                    CompanyId: company.Id,
-                    CompanyName: company.Name,
-                    CompanyLogoUrl: company.LogoUrl,
-                    Title: job.Title,
-                    Location: job.Location,
-                    Url: job.Url,
-                    Summary: job.Summary,
-                    Requirements: job.Requirements ?? [],
-                    Seniority: job.Seniority,
-                    IsFromCache: false))
+                .Select(job =>
+                {
+                    var baseDto = new JobPostingDto(
+                        CompanyId: company.Id,
+                        CompanyName: company.Name,
+                        CompanyLogoUrl: company.LogoUrl,
+                        Title: job.Title,
+                        Location: job.Location,
+                        Url: job.Url,
+                        Summary: job.Summary,
+                        Requirements: job.Requirements ?? [],
+                        Seniority: job.Seniority,
+                        IsFromCache: false,
+                        WorkModel: job.WorkModel,
+                        FullDescription: job.FullDescription,
+                        UpdatedDate: job.UpdatedDate);
+
+                    return CompanyEnrichmentMapper.ApplyEnrichment(baseDto, company);
+                })
                 .ToList();
         }
         catch (JsonException ex)
@@ -153,5 +178,8 @@ public class JobExtractionAiService : IJobExtractionAiService
         string Location,
         string Summary,
         List<string> Requirements,
-        string? Seniority);
+        string? Seniority,
+        string? FullDescription,
+        string? UpdatedDate,
+        string? WorkModel);
 }

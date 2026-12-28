@@ -147,6 +147,9 @@ try
     builder.Services.AddScoped<IJobExtractionAiService, JobExtractionAiService>();
     builder.Services.AddScoped<IJobDiscoveryService, JobDiscoveryService>();
     builder.Services.AddScoped<IJobSearchRequestService, JobSearchRequestService>();
+    builder.Services.AddScoped<IUserCompanySearchHistoryRepository, UserCompanySearchHistoryRepository>();
+    builder.Services.AddScoped<ISubscriptionUsageService, SubscriptionUsageService>();
+    builder.Services.AddScoped<IJobReportService, JobReportService>();
     builder.Services.AddScoped<IUserCleanupService, UserCleanupService>();
     builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
     builder.Services.AddScoped<IUserProfileService, UserProfileService>();

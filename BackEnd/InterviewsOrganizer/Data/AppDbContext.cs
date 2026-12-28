@@ -18,6 +18,8 @@ namespace InterviewsOrganizer.Data
         public DbSet<Position> Positions => Set<Position>();
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
         public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+        public DbSet<UserCompanySearchHistory> UserCompanySearchHistories => Set<UserCompanySearchHistory>();
+        public DbSet<UserSubscriptionUsage> UserSubscriptionUsages => Set<UserSubscriptionUsage>();
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
@@ -107,6 +109,18 @@ namespace InterviewsOrganizer.Data
 
             modelBuilder.Entity<Interview>()
                 .HasQueryFilter(i => _currentUserService.UserId == null || i.UserId == _currentUserService.UserId);
+
+            modelBuilder.Entity<UserCompanySearchHistory>()
+                .Property(h => h.QueryHash)
+                .HasMaxLength(64);
+
+            modelBuilder.Entity<UserCompanySearchHistory>()
+                .HasIndex(h => new { h.UserId, h.QueryHash, h.CompanyId })
+                .IsUnique();
+
+            modelBuilder.Entity<UserSubscriptionUsage>()
+                .HasIndex(u => new { u.UserId, u.PeriodStartUtc, u.PeriodEndUtc })
+                .IsUnique();
 
             modelBuilder.ApplyConfiguration(new UserProfileConfiguration());
         }

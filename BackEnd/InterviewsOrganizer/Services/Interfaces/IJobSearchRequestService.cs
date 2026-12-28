@@ -13,6 +13,7 @@ public interface IJobSearchRequestService
         string? excludeCompanyIds);
 
     IAsyncEnumerable<JobSearchStreamEventDto> SearchStreamAsync(
+        string userId,
         JobSearchRequestResult request,
         CancellationToken cancellationToken);
 }

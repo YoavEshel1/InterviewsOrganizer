@@ -249,6 +249,7 @@ public class CompanyImportRunner
                 UrlName: raw.UrlName ?? normalizedName,
                 Name: raw.Name,
                 Description: !string.IsNullOrWhiteSpace(aiResult.Description) ? aiResult.Description : raw.Oneliner,
+                DescriptionHe: null, // populated later by a separate Hebrew-translation batch job
                 Website: finalWebsite,
                 CareersUrl: null,
                 LogoUrl: uploadedLogoUrl,
